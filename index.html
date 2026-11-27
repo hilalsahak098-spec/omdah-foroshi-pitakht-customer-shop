@@ -291,6 +291,34 @@
         transform: translateY(10px); transition: opacity 0.2s ease, transform 0.2s ease;
       }
       .toast.show { opacity: 1; transform: translateY(0); }
+
+      /* ---------- First-open loading screen ---------- */
+      .boot-loader {
+        position: fixed; inset: 0; z-index: 200;
+        background: var(--bg);
+        display: flex; align-items: center; justify-content: center;
+        transition: opacity 0.45s ease;
+      }
+      .boot-loader.gone { opacity: 0; pointer-events: none; }
+      .boot-card { text-align: center; padding: 1.5rem; }
+      .boot-spinner {
+        width: 3.4rem; height: 3.4rem; margin: 0 auto 1.15rem;
+        border-radius: 50%;
+        border: 4px solid var(--line);
+        border-top-color: var(--brand);
+        animation: bootSpin 0.9s linear infinite;
+      }
+      @keyframes bootSpin { to { transform: rotate(360deg); } }
+      .boot-wink {
+        font-size: 4.4rem; line-height: 1.25; margin-bottom: 0.4rem;
+        animation: badgePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .boot-text {
+        margin: 0; font-size: 1.18rem; font-weight: 800; color: var(--ink);
+        animation: bootPulse 1.6s ease-in-out infinite;
+      }
+      @keyframes bootPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
       .hidden { display: none !important; }
       .sheet[hidden] { display: none !important; }
       .btn-wa { background: #25d366; color: #07331a; }
@@ -469,6 +497,30 @@
     </style>
   </head>
   <body>
+    <!-- First-open loading screen: shown until products + prices are rendered,
+         then a wink 😉 and it fades away. Removed by the main script. -->
+    <div class="boot-loader" id="bootLoader" role="status" aria-live="polite">
+      <div class="boot-card">
+        <div class="boot-spinner" id="bootSpinner" aria-hidden="true"></div>
+        <div class="boot-wink hidden" id="bootWink" aria-hidden="true">😉</div>
+        <p class="boot-text" id="bootText">لطفاً یک لحظه صبر کنید…</p>
+      </div>
+    </div>
+    <script>
+      /* Independent fail-safe: whatever happens, the loading screen is
+         force-hidden after ~6 seconds so the shop can never get stuck. */
+      window.__bootHideTimer = setTimeout(function () {
+        var b = document.getElementById("bootLoader");
+        if (b) {
+          b.style.transition = "opacity 0.4s ease";
+          b.style.opacity = "0";
+          b.style.pointerEvents = "none";
+          document.body.style.overflow = "";
+          setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 450);
+        }
+      }, 6000);
+    </script>
+
     <header class="topbar">
       <div class="topbar-in">
         <div>
@@ -900,7 +952,8 @@
           needName: "نام محصول را بنویسید", needPrice: "قیمت درست را بنویسید",
           productSaved: "محصول ذخیره شد — فعلاً فقط روی همین دستگاه",
           shopDownloaded: "فایل به‌روزشدهٔ فروشگاه دانلود شد — آن را به ریو بفرستید",
-          noPhoto: "بدون عکس", photoPrefix: "عکس: "
+          noPhoto: "بدون عکس", photoPrefix: "عکس: ",
+          pleaseWait: "لطفاً یک لحظه صبر کنید…"
         },
         en: {
           docTitle: "Pitakht Wholesale — Customer Shop",
@@ -972,7 +1025,8 @@
           needName: "Enter the product name", needPrice: "Enter a valid price",
           productSaved: "Product saved — on this device only for now",
           shopDownloaded: "Updated shop file downloaded — send it to Rio",
-          noPhoto: "No photo", photoPrefix: "Photo: "
+          noPhoto: "No photo", photoPrefix: "Photo: ",
+          pleaseWait: "Please wait a moment…"
         }
       };
       function t(k) { return (STR[LANG] && STR[LANG][k]) || STR.fa[k] || k; }
@@ -1609,6 +1663,14 @@
         var sc = clone.querySelector("#scrim"); if (sc) sc.classList.remove("open");
         var bd = clone.querySelector("body"); if (bd) bd.removeAttribute("style");
         var tst = clone.querySelector("#toast"); if (tst) tst.classList.remove("show");
+        /* Loading screen goes back to its fresh first-open state in the export */
+        var bl = clone.querySelector("#bootLoader");
+        if (bl) {
+          bl.classList.remove("gone"); bl.removeAttribute("style");
+          var bw = bl.querySelector("#bootWink"); if (bw) bw.classList.add("hidden");
+          var bs = bl.querySelector("#bootSpinner"); if (bs) bs.classList.remove("hidden");
+          var bt = bl.querySelector("#bootText"); if (bt) { bt.classList.remove("hidden"); bt.textContent = "لطفاً یک لحظه صبر کنید…"; }
+        }
         var cnt = clone.querySelector("#cartCount"); if (cnt) cnt.textContent = "۰";
         var html = "<!doctype html>\n" + clone.outerHTML;
         var startMark = "/*__PRODUCTS_START__*/", endMark = "/*__PRODUCTS_END__*/";
@@ -1784,6 +1846,55 @@
       applyLang();
       splitHeadline();
       parallax();
+
+      /* ---------- Loading screen (first/full page load only) ----------
+         Stays until the product grid is really rendered with products
+         AND prices in it (not just window load). Then the spinner is
+         swapped for a big friendly wink 😉 for about a second and the
+         overlay fades out, leaving the shop fully usable. */
+      var bootLoader = document.getElementById("bootLoader");
+      var bootFinished = false;
+      var bootT0 = Date.now();
+      var bootWinLoaded = document.readyState === "complete";
+      if (!bootWinLoaded) window.addEventListener("load", function () { bootWinLoaded = true; });
+      if (bootLoader) {
+        var bootTextEl = document.getElementById("bootText");
+        if (bootTextEl) bootTextEl.textContent = t("pleaseWait");
+        document.body.style.overflow = "hidden";
+      }
+      function finishBootLoader() {
+        if (bootFinished || !bootLoader) return;
+        bootFinished = true;
+        if (window.__bootHideTimer) { clearTimeout(window.__bootHideTimer); window.__bootHideTimer = null; }
+        var sp = document.getElementById("bootSpinner");
+        var wk = document.getElementById("bootWink");
+        var tx = document.getElementById("bootText");
+        if (sp) sp.classList.add("hidden");
+        if (tx) tx.classList.add("hidden");
+        if (wk) wk.classList.remove("hidden");
+        setTimeout(function () {
+          if (bootLoader) bootLoader.classList.add("gone");
+          document.body.style.overflow = "";
+          setTimeout(function () {
+            if (bootLoader && bootLoader.parentNode) bootLoader.parentNode.removeChild(bootLoader);
+            bootLoader = null;
+          }, 520);
+        }, REDUCED ? 450 : 1000);
+      }
+      function maybeFinishBoot() {
+        if (bootFinished || !bootLoader) return;
+        var gridOk = !!grid.querySelector(".card .price") || !emptyMsg.classList.contains("hidden");
+        if (!gridOk) return;
+        var el = Date.now() - bootT0;
+        if ((bootWinLoaded && el >= 700) || el >= 2600) finishBootLoader();
+      }
+      if (bootLoader) {
+        var bootPoll = setInterval(function () {
+          maybeFinishBoot();
+          if (bootFinished) clearInterval(bootPoll);
+        }, 150);
+        maybeFinishBoot();
+      }
     </script>
   </body>
 </html>
