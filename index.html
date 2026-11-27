@@ -160,7 +160,7 @@
       /* ---------- Overlays (modal / drawer) ---------- */
       .scrim {
         position: fixed; inset: 0; background: rgba(10, 18, 13, 0.55);
-        opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 60;
+        opacity: 0; pointer-events: none; transition: opacity 0.35s ease; z-index: 60;
       }
       .scrim.open { opacity: 1; pointer-events: auto; }
       .sheet {
@@ -207,7 +207,13 @@
       .detail-grid { display: grid; gap: 1.1rem; }
       @media (min-width: 760px) { .detail-grid { grid-template-columns: 1fr 1fr; } }
       .detail-grid .photo { border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--surface-2); }
-      .detail-grid .photo img { width: 100%; height: 100%; object-fit: cover; }
+      .detail-grid .photo img {
+        width: 100%; height: 100%; object-fit: cover;
+        translate: var(--dpx, 0px) var(--dpy, 0px); scale: 1.09;
+        transition: translate 0.35s ease-out, opacity 0.25s ease;
+        animation: detailZoom 11s ease-in-out infinite alternate;
+      }
+      @keyframes detailZoom { from { scale: 1.05; } to { scale: 1.14; } }
       .detail-grid h3 { margin: 0 0 0.2rem; font-size: 1.35rem; font-weight: 900; line-height: 1.5; }
       .detail-grid .unit { color: var(--ink-soft); }
       .offer-box {
@@ -494,6 +500,47 @@
         .card .photo img { translate: none !important; scale: 1 !important; }
         body { opacity: 1 !important; }
       }
+
+      /* ---------- Product selection flight + whole-app motion consistency ---------- */
+      /* Tapped card photo flies/grows into the detail view (JS-driven clone) */
+      .fly-ghost {
+        position: fixed; z-index: 75; margin: 0; object-fit: cover;
+        border-radius: 12px; box-shadow: var(--shadow);
+        pointer-events: none; transform-origin: 0 0;
+      }
+      /* Small photo that flies from the detail view to the cart button */
+      .fly-dot {
+        position: fixed; z-index: 120; margin: 0; object-fit: cover;
+        border-radius: 50%; box-shadow: var(--shadow); pointer-events: none;
+      }
+      .card:active { transform: scale(0.985); }
+      /* Detail content rises in with a gentle stagger when the sheet opens */
+      #detailSheet.open .dstag {
+        animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--ds, 0) * 55ms + 130ms);
+      }
+      /* Price feedback when the quantity changes */
+      .pop-num { display: inline-block; animation: numPop 0.32s ease; }
+      @keyframes numPop {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.16); }
+        100% { transform: scale(1); }
+      }
+      /* Thumbnails everywhere share the same gentle lift */
+      .cart-item img, .owner-item img { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+      .cart-item:hover img, .cart-item:active img, .owner-item:hover img { transform: scale(1.08); }
+      /* Every panel / step change uses the same fade-rise language — nothing appears abruptly */
+      #cartStep:not(.hidden), #checkoutStep:not(.hidden), #doneStep:not(.hidden),
+      #ownerLock:not(.hidden), #ownerPanel:not(.hidden), #ownerEditForm:not(.hidden) {
+        animation: riseIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      #doneStep:not(.hidden) .tick { animation: badgePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+      #doneStep:not(.hidden) .order-text { animation: riseIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+      @media (prefers-reduced-motion: reduce) {
+        .fly-ghost, .fly-dot { display: none !important; }
+        .detail-grid .photo img { translate: none !important; scale: 1 !important; }
+        #detailSheet.open .dstag { animation: none !important; opacity: 1 !important; transform: none !important; }
+      }
     </style>
   </head>
   <body>
@@ -586,16 +633,16 @@
         <div class="detail-grid">
           <div class="photo" id="detailPhoto"></div>
           <div>
-            <h3 id="detailName"></h3>
-            <div class="unit" id="detailUnit"></div>
-            <div class="price-row" style="margin-top:0.5rem">
+            <h3 id="detailName" class="dstag" style="--ds:0"></h3>
+            <div class="unit dstag" id="detailUnit" style="--ds:1"></div>
+            <div class="price-row dstag" style="margin-top:0.5rem;--ds:2">
               <span class="price" id="detailPrice"></span>
               <span class="price-old" id="detailOldPrice"></span>
             </div>
-            <div class="offer-box hidden" id="detailOffer"></div>
-            <ul class="spec-list" id="detailSpecs"></ul>
-            <p class="desc" id="detailDesc"></p>
-            <div class="qty-row">
+            <div class="offer-box dstag hidden" id="detailOffer" style="--ds:3"></div>
+            <ul class="spec-list dstag" id="detailSpecs" style="--ds:4"></ul>
+            <p class="desc dstag" id="detailDesc" style="--ds:5"></p>
+            <div class="qty-row dstag" style="--ds:6">
               <div class="qty-ctrl" aria-label="تعداد">
                 <button type="button" id="qtyMinus" aria-label="کم کردن تعداد">−</button>
                 <output id="qtyOut">۱</output>
@@ -603,7 +650,7 @@
               </div>
               <button class="btn btn-brand" id="addToCartBtn" type="button" data-i18n="addToCart">افزودن به سبد خرید</button>
             </div>
-            <div class="line-total" style="margin-top:0.7rem"><span data-i18n="totalLabel">مجموع:</span> <span class="price" id="detailLineTotal"></span></div>
+            <div class="line-total dstag" style="margin-top:0.7rem;--ds:7"><span data-i18n="totalLabel">مجموع:</span> <span class="price" id="detailLineTotal"></span></div>
           </div>
         </div>
       </div>
@@ -1098,6 +1145,7 @@
       }
 
       var grid = document.getElementById("productGrid");
+      var cardById = {}; /* id -> card element, for the photo flight into the detail view */
       var emptyMsg = document.getElementById("emptyMsg");
       var catBar = document.getElementById("catBar");
       var searchInput = document.getElementById("searchInput");
@@ -1124,6 +1172,7 @@
       function renderGrid() {
         var q = searchInput.value.trim();
         grid.innerHTML = "";
+        cardById = {};
         var shown = 0;
         PRODUCTS.forEach(function (p) {
           if (p.hidden) return;
@@ -1141,7 +1190,7 @@
             '<span class="price-row"><span class="price">' + priceText(p.price) + "</span>" +
             (p.oldPrice ? '<span class="price-old">' + priceText(p.oldPrice) + "</span>" : "") + "</span>" +
             '<span class="tap-hint">' + t("tapHint") + "</span></span>";
-          card.addEventListener("click", function () { openDetail(p.id); });
+          card.addEventListener("click", function () { openDetail(p.id, card); });
           if (revealObserver) {
             var dl = ((shown - 1) % 8) * 55;
             card.setAttribute("data-delay", dl);
@@ -1152,6 +1201,7 @@
                does not fire (e.g. no scroll happens) — force-reveal it. */
             card._rvTimer = setTimeout(function () { card.classList.remove("rv", "in"); }, 650 + dl);
           }
+          cardById[p.id] = card;
           grid.appendChild(card);
         });
         emptyMsg.classList.toggle("hidden", shown > 0);
@@ -1177,13 +1227,14 @@
         }
         setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 440);
       }
-      scrim.addEventListener("click", function () { hideSheet(detailSheet); hideSheet(cartSheet); hideSheet(ownerSheet); });
+      scrim.addEventListener("click", function () { closeDetail(); hideSheet(cartSheet); hideSheet(ownerSheet); });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") { hideSheet(detailSheet); hideSheet(cartSheet); hideSheet(ownerSheet); }
+        if (e.key === "Escape") { closeDetail(); hideSheet(cartSheet); hideSheet(ownerSheet); }
       });
 
-      function openDetail(id) {
+      function openDetail(id, fromCard) {
         current = PRODUCTS.filter(function (p) { return p.id === id; })[0];
+        if (!current) return;
         currentQty = 1;
         document.getElementById("detailPhoto").innerHTML = '<img src="' + (current.img || PLACEHOLDER_IMG) + '" alt="' + escapeHtml(current.alt || current.name) + '" />';
         document.getElementById("detailName").textContent = current.name;
@@ -1198,14 +1249,164 @@
         document.getElementById("detailDesc").textContent = current.desc;
         updateQtyUI();
         showSheet(detailSheet);
+        flipIn(fromCard || cardById[id]);
       }
       function updateQtyUI() {
         document.getElementById("qtyOut").textContent = faNum(currentQty);
-        document.getElementById("detailLineTotal").textContent = priceText(current.price * currentQty);
+        var lt = document.getElementById("detailLineTotal");
+        tweenMoney(lt, current.price * currentQty);
+        if (!REDUCED) { lt.classList.remove("pop-num"); void lt.offsetWidth; lt.classList.add("pop-num"); }
       }
       document.getElementById("qtyPlus").addEventListener("click", function () { currentQty = Math.min(999, currentQty + 1); updateQtyUI(); });
       document.getElementById("qtyMinus").addEventListener("click", function () { currentQty = Math.max(1, currentQty - 1); updateQtyUI(); });
-      document.getElementById("closeDetailBtn").addEventListener("click", function () { hideSheet(detailSheet); });
+      /* ---------- Product selection flight (shared-element style) ----------
+         The tapped card's photo grows from the card into the detail view;
+         closing flies it back toward the card. Pure decoration layered on
+         top of the normal sheet open/close: any failure (no WAAPI, odd
+         geometry, reduced motion) simply leaves the plain sheet motion. */
+      var flipBusy = false;
+      function flipIn(card) {
+        if (REDUCED || flipBusy || !card) return;
+        var photoBox = document.getElementById("detailPhoto");
+        var dstImg = photoBox ? photoBox.querySelector("img") : null;
+        var srcBox = card.querySelector(".photo");
+        if (!dstImg || !srcBox || !dstImg.animate) return;
+        var ghost = null;
+        try {
+          var s = srcBox.getBoundingClientRect();
+          if (!s.width || !s.height) return;
+          /* Measure the photo's final resting rect by freezing the sheet
+             in its open state for one synchronous layout pass (no paint). */
+          var prevT = detailSheet.style.transition;
+          detailSheet.style.transition = "none";
+          var wasOpen = detailSheet.classList.contains("open");
+          if (!wasOpen) detailSheet.classList.add("open");
+          var d = photoBox.getBoundingClientRect();
+          if (!wasOpen) detailSheet.classList.remove("open");
+          detailSheet.style.transition = prevT;
+          if (!d.width || !d.height) return;
+          flipBusy = true;
+          dstImg.style.opacity = "0";
+          ghost = document.createElement("img");
+          ghost.className = "fly-ghost";
+          ghost.alt = "";
+          ghost.src = dstImg.getAttribute("src") || "";
+          ghost.style.left = s.left + "px";
+          ghost.style.top = s.top + "px";
+          ghost.style.width = s.width + "px";
+          ghost.style.height = s.height + "px";
+          document.body.appendChild(ghost);
+          var dx = d.left - s.left, dy = d.top - s.top;
+          var sx = d.width / s.width, sy = d.height / s.height;
+          var anim = ghost.animate([
+            { transform: "translate(0px, 0px) scale(1, 1)", opacity: 1 },
+            { transform: "translate(" + dx + "px, " + dy + "px) scale(" + sx + ", " + sy + ")", opacity: 1 }
+          ], { duration: 400, delay: 50, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+          var cleaned = false;
+          var cleanup = function () {
+            if (cleaned) return; cleaned = true;
+            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+            dstImg.style.opacity = "";
+            flipBusy = false;
+          };
+          if (anim) { anim.onfinish = cleanup; anim.oncancel = cleanup; }
+          setTimeout(cleanup, 1200);
+        } catch (e) {
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          dstImg.style.opacity = "";
+          flipBusy = false;
+        }
+      }
+      function closeDetail() {
+        if (detailSheet.hidden || !detailSheet.classList.contains("open")) { hideSheet(detailSheet); return; }
+        var card = current ? cardById[current.id] : null;
+        var photoBox = document.getElementById("detailPhoto");
+        var dstImg = photoBox ? photoBox.querySelector("img") : null;
+        var srcBox = card ? card.querySelector(".photo") : null;
+        var d = null, s = null;
+        try {
+          if (photoBox) d = photoBox.getBoundingClientRect();
+          if (srcBox) s = srcBox.getBoundingClientRect();
+        } catch (e) {}
+        hideSheet(detailSheet);
+        if (REDUCED || flipBusy || !d || !s || !dstImg || !dstImg.animate) return;
+        if (!d.width || !s.width) return;
+        var vh = window.innerHeight || 800;
+        if (s.bottom < 0 || s.top > vh) return; /* card scrolled off-screen: plain close */
+        var ghost = null;
+        try {
+          flipBusy = true;
+          ghost = document.createElement("img");
+          ghost.className = "fly-ghost";
+          ghost.alt = "";
+          ghost.src = dstImg.getAttribute("src") || "";
+          ghost.style.left = d.left + "px";
+          ghost.style.top = d.top + "px";
+          ghost.style.width = d.width + "px";
+          ghost.style.height = d.height + "px";
+          document.body.appendChild(ghost);
+          var dx = s.left - d.left, dy = s.top - d.top;
+          var sx = s.width / d.width, sy = s.height / d.height;
+          var anim = ghost.animate([
+            { transform: "translate(0px, 0px) scale(1, 1)", opacity: 1 },
+            { transform: "translate(" + dx + "px, " + dy + "px) scale(" + sx + ", " + sy + ")", opacity: 0.25 }
+          ], { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+          var cleaned = false;
+          var cleanup = function () {
+            if (cleaned) return; cleaned = true;
+            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+            flipBusy = false;
+          };
+          if (anim) { anim.onfinish = cleanup; anim.oncancel = cleanup; }
+          setTimeout(cleanup, 1000);
+        } catch (e) {
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          flipBusy = false;
+        }
+      }
+      /* A small copy of the product photo flies to the cart button.
+         Returns true when a flight actually started. */
+      function flyToCart(fromBox) {
+        if (REDUCED || !fromBox || !fromBox.animate) return false;
+        var cartBtn = document.getElementById("openCartBtn");
+        var img = fromBox.querySelector("img");
+        if (!cartBtn || !img) return false;
+        var dot = null;
+        try {
+          var s = fromBox.getBoundingClientRect();
+          var c = cartBtn.getBoundingClientRect();
+          if (!s.width || !c.width) return false;
+          var size = 54;
+          dot = document.createElement("img");
+          dot.className = "fly-dot";
+          dot.alt = "";
+          dot.src = img.getAttribute("src") || "";
+          dot.style.left = (s.left + s.width / 2 - size / 2) + "px";
+          dot.style.top = (s.top + s.height / 2 - size / 2) + "px";
+          dot.style.width = size + "px";
+          dot.style.height = size + "px";
+          document.body.appendChild(dot);
+          var dx = (c.left + c.width / 2) - (s.left + s.width / 2);
+          var dy = (c.top + c.height / 2) - (s.top + s.height / 2);
+          var anim = dot.animate([
+            { transform: "translate(0px, 0px) scale(1)", opacity: 1 },
+            { transform: "translate(" + dx + "px, " + dy + "px) scale(0.22)", opacity: 0.55, offset: 0.82 },
+            { transform: "translate(" + dx + "px, " + dy + "px) scale(0.08)", opacity: 0 }
+          ], { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+          var cleaned = false;
+          var cleanup = function () {
+            if (cleaned) return; cleaned = true;
+            if (dot && dot.parentNode) dot.parentNode.removeChild(dot);
+          };
+          if (anim) { anim.onfinish = cleanup; anim.oncancel = cleanup; }
+          setTimeout(cleanup, 1100);
+          return true;
+        } catch (e) {
+          if (dot && dot.parentNode) dot.parentNode.removeChild(dot);
+          return false;
+        }
+      }
+      document.getElementById("closeDetailBtn").addEventListener("click", function () { closeDetail(); });
 
       /* ---------- Cart ---------- */
       var cart = {}; /* id -> qty */
@@ -1225,13 +1426,16 @@
       document.getElementById("addToCartBtn").addEventListener("click", function () {
         if (!current) return;
         addToCart(current.id, currentQty);
+        var btn = this;
         if (!REDUCED) {
-          var btn = this;
           btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
+          var flew = flyToCart(document.getElementById("detailPhoto"));
           var cb = document.getElementById("openCartBtn");
-          cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump");
           var cc = document.getElementById("cartCount");
-          cc.classList.remove("pop"); void cc.offsetWidth; cc.classList.add("pop");
+          setTimeout(function () {
+            cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump");
+            cc.classList.remove("pop"); void cc.offsetWidth; cc.classList.add("pop");
+          }, flew ? 470 : 0);
         }
         hideSheet(detailSheet);
         showToast(t("addedToast").replace("{name}", current.name));
@@ -1663,6 +1867,7 @@
         var sc = clone.querySelector("#scrim"); if (sc) sc.classList.remove("open");
         var bd = clone.querySelector("body"); if (bd) bd.removeAttribute("style");
         var tst = clone.querySelector("#toast"); if (tst) tst.classList.remove("show");
+        clone.querySelectorAll(".fly-ghost, .fly-dot").forEach(function (n) { n.remove(); });
         /* Loading screen goes back to its fresh first-open state in the export */
         var bl = clone.querySelector("#bootLoader");
         if (bl) {
@@ -1841,6 +2046,39 @@
       if (!REDUCED) {
         window.addEventListener("scroll", onScrollPx, { passive: true });
         window.addEventListener("resize", onScrollPx);
+      }
+
+      /* Detail photo drift: the big photo eases a few px while the sheet
+         is scrolled, and follows the pointer slightly on desktop — on top
+         of its slow CSS zoom. Transform-only, off for reduced motion. */
+      var detailPhotoBox = document.getElementById("detailPhoto");
+      var detailBodyEl = detailSheet.querySelector(".sheet-body");
+      function detailImgEl() { return detailPhotoBox ? detailPhotoBox.querySelector("img") : null; }
+      if (detailBodyEl) {
+        detailBodyEl.addEventListener("scroll", function () {
+          if (REDUCED) return;
+          var img = detailImgEl();
+          if (!img) return;
+          var y = Math.max(-6, Math.min(6, -detailBodyEl.scrollTop * 0.05));
+          img.style.setProperty("--dpy", y.toFixed(1) + "px");
+        }, { passive: true });
+      }
+      if (detailPhotoBox) {
+        detailPhotoBox.addEventListener("pointermove", function (e) {
+          if (REDUCED || e.pointerType === "touch") return;
+          var img = detailImgEl();
+          if (!img) return;
+          var r = detailPhotoBox.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          var x = (e.clientX - r.left) / r.width - 0.5;
+          var y = (e.clientY - r.top) / r.height - 0.5;
+          img.style.setProperty("--dpx", (x * 10).toFixed(1) + "px");
+          img.style.setProperty("--dpy", (y * 10).toFixed(1) + "px");
+        });
+        detailPhotoBox.addEventListener("pointerleave", function () {
+          var img = detailImgEl();
+          if (img) { img.style.setProperty("--dpx", "0px"); img.style.setProperty("--dpy", "0px"); }
+        });
       }
 
       applyLang();
