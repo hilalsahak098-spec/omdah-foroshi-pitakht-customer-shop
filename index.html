@@ -324,25 +324,12 @@
       .hidden { display: none !important; }
       .sheet[hidden] { display: none !important; }
       .btn-wa { background: #25d366; color: #07331a; }
-      .wa-top-btn {
-        display: inline-flex; align-items: center; gap: 0.45rem;
-        background: #25d366; color: #07331a; text-decoration: none;
-        border-radius: 999px; padding: 0.45rem 0.95rem;
-        font-weight: 800; font-size: 0.95rem; min-height: 2.75rem; white-space: nowrap;
-      }
-      .wa-hero {
-        display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
-        background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);
-        border-radius: 10px; padding: 0.55rem 0.9rem; font-weight: 700; font-size: 0.98rem;
-      }
-      @media (prefers-color-scheme: dark) { .wa-hero { background: var(--surface); border-color: var(--line); } }
-      .wa-hero a { color: inherit; font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
       .wa-note { color: var(--ink-soft); font-size: 0.92rem; margin: 0.6rem 0 0; text-align: center; }
       .wa-note a { color: var(--brand); font-weight: 800; }
       @media (max-width: 560px) {
         .topbar-in { flex-wrap: wrap; }
         .topbar .spacer { display: none; }
-        .wa-top-btn { font-size: 0.88rem; padding: 0.4rem 0.75rem; margin-inline-start: auto; }
+        .lang-switch { margin-inline-start: auto; }
         .cart-btn { font-size: 0.9rem; padding: 0.4rem 0.85rem; }
       }
       .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
@@ -357,7 +344,6 @@
         font-weight: 800; font-size: 0.9rem; cursor: pointer; min-height: 2.75rem;
       }
       .lang-btn[aria-pressed="true"] { background: #fff; color: var(--brand-deep); }
-      a.wa-hero { color: inherit; text-decoration: none; margin-bottom: 1rem; }
       [dir="ltr"] #cartSheet { transform: translateX(105%); }
       [dir="ltr"] #cartSheet.open { transform: translateX(0); }
 
@@ -452,12 +438,11 @@
         animation: wordRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
         animation-delay: calc(var(--wi, 0) * 75ms + 90ms);
       }
-      .hero p, .hero .wa-hero, .hero .search-row {
+      .hero p, .hero .search-row {
         animation: riseIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       .hero p { animation-delay: 0.38s; }
-      .hero .wa-hero { animation-delay: 0.5s; }
-      .hero .search-row { animation-delay: 0.6s; }
+      .hero .search-row { animation-delay: 0.5s; }
       .cats .chip {
         animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
         animation-delay: calc(var(--ci, 0) * 45ms + 0.15s);
@@ -468,8 +453,8 @@
       .btn:active { transform: scale(0.98); }
       .qty-ctrl button { transition: transform 0.12s ease, background 0.2s ease; }
       .qty-ctrl button:active { transform: scale(0.88); }
-      .icon-btn, .small-btn, .owner-btn, .cart-btn, .wa-top-btn { transition: transform 0.15s ease, background 0.25s ease; }
-      .icon-btn:active, .small-btn:active, .owner-btn:active, .wa-top-btn:active { transform: scale(0.95); }
+      .icon-btn, .small-btn, .owner-btn, .cart-btn { transition: transform 0.15s ease, background 0.25s ease; }
+      .icon-btn:active, .small-btn:active, .owner-btn:active { transform: scale(0.95); }
       /* Product cards: reveal on scroll into view (JS adds .rv, observer adds .in) */
       .card.rv { opacity: 0; transform: translateY(20px); }
       .card.rv.in {
@@ -572,10 +557,6 @@
           <div class="brand-sub" data-i18n="brandSub">فروش عمدهٔ مواد غذایی و لوازم خانه</div>
         </div>
         <div class="spacer"></div>
-        <a class="wa-top-btn" href="https://wa.me/93781268984" target="_blank" rel="noopener" aria-label="WhatsApp">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-          <span data-i18n="whatsapp">واتس‌اپ</span>
-        </a>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" class="lang-btn" data-lang="fa" aria-pressed="true">دری</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
@@ -596,7 +577,6 @@
       <div class="hero-in">
         <h1 data-i18n="heroTitle">محصولات عمده فروشی پایتخت</h1>
         <p data-i18n="heroText">محصول را انتخاب کنید، عکس و توضیحات کامل آن را ببینید و سفارش خود را همین‌جا ثبت کنید — سفارش شما مستقیم با واتس‌اپ به فروشگاه فرستاده می‌شود.</p>
-        <a class="wa-hero" href="https://wa.me/93781268984" target="_blank" rel="noopener" data-i18n="heroWa">تماس با فروشگاه در واتس‌اپ</a>
         <div class="search-row">
           <input type="search" id="searchInput" placeholder="جستجوی محصول… مثلاً برنج، چای، روغن" data-i18n-ph="searchPh" aria-label="جستجوی محصول" />
         </div>
@@ -613,7 +593,6 @@
     <footer>
       <div class="in">
         <span><strong data-i18n="brandName">عمده فروشی پایتخت</strong> <span data-i18n="footerDescSuffix">— فروش عمده برای دکان‌ها، رستورانت‌ها و خانواده‌ها</span></span>
-        <span><span data-i18n="footerContact">سفارش و تماس در واتس‌اپ:</span> <a href="https://wa.me/93781268984" target="_blank" rel="noopener" style="color:var(--brand);font-weight:800" data-i18n="whatsapp">واتس‌اپ</a></span>
         <span data-i18n="footerNote">قیمت‌ها به افغانی است و ممکن است بدون اطلاع قبلی تغییر کند.</span>
         <span><button class="footer-owner-btn" id="openOwnerBtnFooter" type="button" data-i18n="ownerSection">بخش مالک</button></span>
       </div>
@@ -802,7 +781,9 @@
               </div>
               <div class="field">
                 <label for="oeCat" data-i18n="oeCatL">دسته‌بندی</label>
-                <select id="oeCat"></select>
+                <input id="oeCat" type="text" list="oeCatList" autocomplete="off" placeholder="مثلاً برنج — انتخاب کنید یا بنویسید" data-i18n-ph="oeCatPh" />
+                <datalist id="oeCatList"></datalist>
+                <p class="wa-note" style="text-align:start;margin-top:0.35rem" data-i18n="oeCatHint">یک دستهٔ موجود را انتخاب کنید تا محصول به همان دسته برود، یا نام دستهٔ جدید بنویسید تا دستهٔ تازه ساخته شود.</p>
               </div>
             </div>
             <div class="field">
@@ -897,6 +878,24 @@
       ];
       /*__PRODUCTS_END__*/
       var CATEGORIES = ["همه", "برنج", "آرد", "روغن", "بوره", "دال عدس", "نخود", "لوبیا", "چای سبز", "چای سیاه", "مکرونی", "رب", "پودر کالاشویی"];
+      /* دسته‌ها از خودِ محصول‌ها ساخته می‌شوند تا قابل استفادهٔ دوباره باشند:
+         ترتیب ثابتِ دسته‌های شناخته‌شده حفظ می‌شود و دسته‌های نوِ مالک در آخر می‌آیند.
+         پس اگر مالک محصول تازه‌ای با دستهٔ «برنج» بسازد، همان محصول زیر چیپ برنج
+         می‌آید و چیپ برنج هر دو برنج را نشان می‌دهد. */
+      var BASE_CAT_ORDER = ["برنج", "آرد", "روغن", "بوره", "دال عدس", "نخود", "لوبیا", "چای سبز", "چای سیاه", "مکرونی", "رب", "پودر کالاشویی"];
+      function catsFromProducts(list) {
+        var seen = {}, ordered = [];
+        BASE_CAT_ORDER.forEach(function (c) {
+          if (!seen[c] && list.some(function (p) { return p.cat === c; })) { seen[c] = true; ordered.push(c); }
+        });
+        list.forEach(function (p) {
+          if (p.cat && !seen[p.cat]) { seen[p.cat] = true; ordered.push(p.cat); }
+        });
+        return ordered;
+      }
+      function refreshCategories() {
+        CATEGORIES = ["همه"].concat(catsFromProducts(PRODUCTS));
+      }
 
       /* ---------- بخش مالک: ذخیرهٔ محلی روی همین دستگاه ----------
          رمز فقط به صورت هش ذخیره می‌شود؛ ویرایش‌های مالک فقط در همین
@@ -932,10 +931,8 @@
           whatsapp: "واتس‌اپ", cart: "سبد خرید", ownerSection: "بخش مالک",
           heroTitle: "محصولات عمده فروشی پایتخت",
           heroText: "محصول را انتخاب کنید، عکس و توضیحات کامل آن را ببینید و سفارش خود را همین‌جا ثبت کنید — سفارش شما مستقیم با واتس‌اپ به فروشگاه فرستاده می‌شود.",
-          heroWa: "تماس با فروشگاه در واتس‌اپ",
           searchPh: "جستجوی محصول… مثلاً برنج، چای، روغن",
           footerDescSuffix: "— فروش عمده برای دکان‌ها، رستورانت‌ها و خانواده‌ها",
-          footerContact: "سفارش و تماس در واتس‌اپ:",
           footerNote: "قیمت‌ها به افغانی است و ممکن است بدون اطلاع قبلی تغییر کند.",
           detailTitle: "توضیحات محصول", addToCart: "افزودن به سبد خرید", totalLabel: "مجموع:",
           grandTotal: "مجموع کل", toCheckout: "ادامه و ثبت سفارش",
@@ -975,7 +972,7 @@
           addProduct: "+ افزودن محصول جدید", lockBtn: "قفل کردن بخش مالک",
           editTitle: "ویرایش محصول", addTitle: "افزودن محصول جدید",
           oeNameL: "نام محصول", oePriceL: "قیمت (افغانی)", oeOldPriceL: "قیمت قبلی", oeUnitL: "واحد فروش",
-          oeCatL: "دسته‌بندی", oeOfferL: "متن پیشنهاد", oeDescL: "توضیحات محصول", oeImgL: "عکس محصول", oeVisibleL: "نمایش در فروشگاه",
+          oeCatL: "دسته‌بندی", oeCatPh: "مثلاً برنج — انتخاب کنید یا بنویسید", oeCatHint: "یک دستهٔ موجود را انتخاب کنید تا محصول به همان دسته برود، یا نام دستهٔ جدید بنویسید تا دستهٔ تازه ساخته شود.", oeOfferL: "متن پیشنهاد", oeDescL: "توضیحات محصول", oeImgL: "عکس محصول", oeVisibleL: "نمایش در فروشگاه",
           oeNamePh: "مثلاً برنج باسماتی درجه‌یک", oeUnitPh: "مثلاً بوجی ۲۵ کیلویی",
           oeOfferPh: "مثلاً برای خرید ۱۰ بوجی یا بیشتر، تخفیف ویژه", oeDescPh: "توضیح کوتاه و روشن دربارهٔ محصول…",
           visShow: "نمایش داده شود", visHide: "مخفی باشد",
@@ -1005,10 +1002,8 @@
           whatsapp: "WhatsApp", cart: "Cart", ownerSection: "Owner Section",
           heroTitle: "Pitakht Wholesale Products",
           heroText: "Choose a product, see its photo and full details, and place your order right here — your order is sent straight to the shop on WhatsApp.",
-          heroWa: "Contact the shop on WhatsApp",
           searchPh: "Search products… e.g. rice, tea, oil",
           footerDescSuffix: "— Wholesale for shops, restaurants & families",
-          footerContact: "Orders & contact on WhatsApp:",
           footerNote: "Prices are in Afghanis (AFN) and may change without notice.",
           detailTitle: "Product details", addToCart: "Add to cart", totalLabel: "Total:",
           grandTotal: "Grand total", toCheckout: "Continue to order",
@@ -1048,7 +1043,7 @@
           addProduct: "+ Add new product", lockBtn: "Lock Owner Section",
           editTitle: "Edit product", addTitle: "Add new product",
           oeNameL: "Product name", oePriceL: "Price (AFN)", oeOldPriceL: "Old price", oeUnitL: "Unit",
-          oeCatL: "Category", oeOfferL: "Offer text", oeDescL: "Product description", oeImgL: "Product photo", oeVisibleL: "Show in shop",
+          oeCatL: "Category", oeCatPh: "e.g. Rice — pick or type", oeCatHint: "Pick an existing category to add the product to it, or type a new name to create a new category.", oeOfferL: "Offer text", oeDescL: "Product description", oeImgL: "Product photo", oeVisibleL: "Show in shop",
           oeNamePh: "e.g. Premium basmati rice", oeUnitPh: "e.g. 25 kg sack",
           oeOfferPh: "e.g. Special discount for 10 sacks or more", oeDescPh: "A short, clear description of the product…",
           visShow: "Show it", visHide: "Hide it",
@@ -1149,6 +1144,8 @@
       var activeCat = "همه";
 
       function buildCatBar() {
+        refreshCategories();
+        if (CATEGORIES.indexOf(activeCat) === -1) activeCat = "همه";
         catBar.innerHTML = "";
         CATEGORIES.forEach(function (c, ci) {
           var b = document.createElement("button");
@@ -1739,6 +1736,7 @@
               PRODUCTS = PRODUCTS.filter(function (x) { return x.id !== p.id; });
               persistProducts();
               sanitizeCart(); syncCartBadge(); renderCart();
+              buildCatBar();
               renderGrid();
               renderOwnerList();
               showToast(t("productDeleted"));
@@ -1753,21 +1751,31 @@
       }
 
       /* ----- فورم افزودن / ویرایش محصول ----- */
-      function fillCatSelect(selected) {
-        var sel = document.getElementById("oeCat");
-        sel.innerHTML = "";
-        CATEGORIES.forEach(function (c) {
-          if (c === "همه") return;
-          var o = document.createElement("option");
-          o.value = c; o.textContent = catName(c);
-          sel.appendChild(o);
-        });
-        if (selected && CATEGORIES.indexOf(selected) === -1) {
-          var ox = document.createElement("option");
-          ox.value = selected; ox.textContent = selected;
-          sel.appendChild(ox);
+      /* نام دسته‌ای را که مالک نوشته به دستهٔ ذخیره‌شده برمی‌گرداند:
+         در حالت انگلیسی، نام انگلیسیِ یک دستهٔ موجود (مثل Rice) به همان دستهٔ دری (برنج) وصل می‌شود. */
+      function resolveCategory(raw) {
+        var v = String(raw || "").trim();
+        if (!v) return "";
+        if (LANG === "en") {
+          for (var k in CAT_EN) { if (CAT_EN[k] && CAT_EN[k].toLowerCase() === v.toLowerCase()) return k; }
         }
-        sel.value = selected || sel.options[0].value;
+        return v;
+      }
+      function fillCatSelect(selected) {
+        /* فهرست پیشنهادها = همهٔ دسته‌هایی که همین حالا روی محصول‌ها هستند
+           (۱۲ دستهٔ اصلی + هر دسته‌ای که مالک از قبل ساخته)؛ مالک می‌تواند
+           یکی را انتخاب کند یا نام تازه بنویسد. */
+        var list = document.getElementById("oeCatList");
+        list.innerHTML = "";
+        var cats = catsFromProducts(PRODUCTS);
+        if (selected && cats.indexOf(selected) === -1) cats.push(selected);
+        cats.forEach(function (c) {
+          var o = document.createElement("option");
+          o.value = c;
+          if (LANG === "en" && CAT_EN[c]) o.label = CAT_EN[c];
+          list.appendChild(o);
+        });
+        document.getElementById("oeCat").value = selected || cats[0] || "";
       }
       function fillImgSelect(selected) {
         var sel = document.getElementById("oeImg");
@@ -1818,7 +1826,7 @@
         if (isNaN(price) || price < 0) { showToast(t("needPrice")); return; }
         var oldPrice = parseInt(document.getElementById("oeOldPrice").value, 10);
         if (isNaN(oldPrice) || oldPrice < 0) oldPrice = 0;
-        var cat = document.getElementById("oeCat").value || "برنج";
+        var cat = resolveCategory(document.getElementById("oeCat").value) || "برنج";
         var data = {
           name: name,
           price: price,
@@ -1840,7 +1848,7 @@
           data.alt = name;
           PRODUCTS.push(data);
         }
-        if (CATEGORIES.indexOf(cat) === -1) { CATEGORIES.push(cat); buildCatBar(); }
+        buildCatBar(); /* چیپ‌ها از محصول‌ها دوباره ساخته می‌شوند: دستهٔ موجود هر دو محصول را می‌گیرد، دستهٔ نو چیپ تازه می‌سازد */
         persistProducts();
         sanitizeCart(); syncCartBadge(); renderCart();
         renderGrid();
