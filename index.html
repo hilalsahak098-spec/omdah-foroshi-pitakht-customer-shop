@@ -685,14 +685,14 @@
 
     <main class="wrap">
       <div class="view-toggle" role="group" aria-label="Product view">
-        <button type="button" class="view-btn" id="viewCarouselBtn" aria-pressed="true" data-i18n="viewCarousel">کاروسل</button>
-        <button type="button" class="view-btn" id="viewGridBtn" aria-pressed="false" data-i18n="viewGrid">شبکه</button>
+        <button type="button" class="view-btn" id="viewCarouselBtn" aria-pressed="false" data-i18n="viewCarousel">کاروسل</button>
+        <button type="button" class="view-btn" id="viewGridBtn" aria-pressed="true" data-i18n="viewGrid">شبکه</button>
       </div>
-      <section class="reel-section" id="reelSection" aria-label="محصولات">
+      <section class="reel-section hidden" id="reelSection" aria-label="محصولات">
         <div class="reel-stage" id="reelStage"><div class="reel-track" id="reelTrack"></div></div>
         <p class="reel-hint" data-i18n="reelHint">با کشیدن حرکت کنید — برای دیدن محصول، روی آن بزنید</p>
       </section>
-      <div class="grid is-hidden-view" id="productGrid"></div>
+      <div class="grid" id="productGrid"></div>
       <p class="empty hidden" id="emptyMsg" data-i18n="notFound">محصولی با این نام پیدا نشد.</p>
     </main>
 
@@ -1965,14 +1965,14 @@
           var bs = bl.querySelector("#bootSpinner"); if (bs) bs.classList.remove("hidden");
           var bt = bl.querySelector("#bootText"); if (bt) { bt.classList.remove("hidden"); bt.textContent = "لطفاً یک لحظه صبر کنید…"; }
         }
-        /* Carousel goes back to its fresh default state in the export:
-           carousel is the default view, track rebuilt on first open */
-        var rs = clone.querySelector("#reelSection"); if (rs) rs.classList.remove("hidden");
+        /* View goes back to its fresh default state in the export:
+           grid is the default view, carousel track rebuilt on first open */
+        var rs = clone.querySelector("#reelSection"); if (rs) rs.classList.add("hidden");
         var rt = clone.querySelector("#reelTrack"); if (rt) rt.innerHTML = "";
         var rst = clone.querySelector("#reelStage"); if (rst) rst.classList.remove("grabbing", "static");
-        var pg = clone.querySelector("#productGrid"); if (pg) pg.classList.add("is-hidden-view");
-        var vcb = clone.querySelector("#viewCarouselBtn"); if (vcb) vcb.setAttribute("aria-pressed", "true");
-        var vgb = clone.querySelector("#viewGridBtn"); if (vgb) vgb.setAttribute("aria-pressed", "false");
+        var pg = clone.querySelector("#productGrid"); if (pg) pg.classList.remove("is-hidden-view");
+        var vcb = clone.querySelector("#viewCarouselBtn"); if (vcb) vcb.setAttribute("aria-pressed", "false");
+        var vgb = clone.querySelector("#viewGridBtn"); if (vgb) vgb.setAttribute("aria-pressed", "true");
         var cnt = clone.querySelector("#cartCount"); if (cnt) cnt.textContent = "۰";
         var html = "<!doctype html>\n" + clone.outerHTML;
         var startMark = "/*__PRODUCTS_START__*/", endMark = "/*__PRODUCTS_END__*/";
@@ -2190,7 +2190,7 @@
       var reelTrack = document.getElementById("reelTrack");
       var viewCarouselBtn = document.getElementById("viewCarouselBtn");
       var viewGridBtn = document.getElementById("viewGridBtn");
-      var viewMode = "carousel";
+      var viewMode = "grid";
       var REEL_SPEED = 46; /* px per second, steady drift */
       var reel = {
         cards: [], M: 0, L: 0, S: 0, vel: REEL_SPEED,
