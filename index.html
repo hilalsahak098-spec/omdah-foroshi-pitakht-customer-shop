@@ -98,17 +98,44 @@
       }
       .search-row input::placeholder { color: var(--ink-soft); }
 
-      /* ---------- Category chips ---------- */
-      .cats {
-        max-width: 1180px; margin: 0 auto; padding: 1rem 1rem 0.65rem;
-        display: flex; gap: 0.5rem; flex-wrap: wrap;
+      /* ---------- Category tiles (main page) ---------- */
+      .cats-heading { margin: 0 0 0.9rem; font-size: 1.3rem; font-weight: 900; }
+      .cat-grid {
+        display: grid; gap: 1rem;
+        grid-template-columns: repeat(2, 1fr);
       }
-      .chip {
-        border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
-        border-radius: 999px; padding: 0.4rem 1rem; font-size: 0.92rem; font-weight: 700;
+      @media (min-width: 640px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (min-width: 980px) { .cat-grid { grid-template-columns: repeat(4, 1fr); } }
+      .cat-tile {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        overflow: hidden; display: flex; flex-direction: column; text-align: right;
+        padding: 0; cursor: pointer; color: var(--ink); width: 100%;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+      }
+      .cat-tile:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+      .cat-tile:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+      .cat-tile .ct-photo { aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; }
+      .cat-tile .ct-photo img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: scale 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .cat-tile:hover .ct-photo img, .cat-tile:focus-visible .ct-photo img { scale: 1.08; }
+      .cat-tile .ct-body {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+        padding: 0.7rem 0.9rem;
+      }
+      .cat-tile .ct-name { font-weight: 900; font-size: 1.08rem; line-height: 1.5; }
+      .cat-view-head { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 1rem; }
+      .cat-view-head h2 { margin: 0; font-size: 1.3rem; font-weight: 900; flex: 1; }
+      .back-btn {
+        display: inline-flex; align-items: center; gap: 0.45rem;
+        background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+        border-radius: 999px; padding: 0.45rem 1rem; font-weight: 800; font-size: 0.92rem;
         cursor: pointer; min-height: 2.75rem;
+        transition: transform 0.15s ease, background 0.25s ease;
       }
-      .chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+      .back-btn:active { transform: scale(0.96); }
+      [dir="ltr"] .back-arrow { transform: scaleX(-1); }
 
       /* ---------- Product grid ---------- */
       .wrap { max-width: 1180px; margin: 0 auto; padding: 1.1rem 1rem 3rem; }
@@ -452,12 +479,11 @@
       }
       .hero p { animation-delay: 0.38s; }
       .hero .search-row { animation-delay: 0.5s; }
-      .cats .chip {
+      .cat-tile {
         animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-        animation-delay: calc(var(--ci, 0) * 45ms + 0.15s);
-        transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+        animation-delay: calc(var(--ci, 0) * 45ms + 0.1s);
       }
-      .chip:active { transform: scale(0.95); }
+      .cat-tile:active { transform: scale(0.98); }
       .btn { transition: transform 0.15s ease, background 0.25s ease, opacity 0.2s ease; }
       .btn:active { transform: scale(0.98); }
       .qty-ctrl button { transition: transform 0.12s ease, background 0.2s ease; }
@@ -521,7 +547,7 @@
       .cart-item:hover img, .cart-item:active img, .owner-item:hover img { transform: scale(1.08); }
       /* Every panel / step change uses the same fade-rise language — nothing appears abruptly */
       #cartStep:not(.hidden), #checkoutStep:not(.hidden), #doneStep:not(.hidden),
-      #ownerLock:not(.hidden), #ownerPanel:not(.hidden), #ownerEditForm:not(.hidden) {
+      #ownerLock:not(.hidden), #ownerPanel:not(.hidden), #ownerEditForm:not(.hidden), #ownerCatForm:not(.hidden) {
         animation: riseIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       #doneStep:not(.hidden) .tick { animation: badgePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
@@ -592,9 +618,17 @@
       </div>
     </section>
 
-    <nav class="cats" id="catBar" aria-label="دسته‌بندی محصولات"></nav>
-
     <main class="wrap">
+      <h2 class="cats-heading" id="catsHeading" data-i18n="catsHeading">دسته‌بندی محصولات</h2>
+      <div class="cat-grid" id="catTiles"></div>
+      <div class="cat-view-head hidden" id="catViewHead">
+        <button class="back-btn" id="backToCatsBtn" type="button">
+          <svg class="back-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+          <span data-i18n="backToCats">بازگشت به دسته‌بندی‌ها</span>
+        </button>
+        <h2 id="catViewTitle"></h2>
+        <span class="owner-cat-count" id="catViewCount"></span>
+      </div>
       <div class="grid" id="productGrid"></div>
       <p class="empty hidden" id="emptyMsg" data-i18n="notFound">محصولی با این نام پیدا نشد.</p>
     </main>
@@ -758,11 +792,53 @@
 
         <!-- Owner panel -->
         <div id="ownerPanel" class="hidden">
-          <div class="owner-help" data-i18n="ownerHelp">راهنما: این‌جا می‌توانید محصول‌ها را بر اساس دسته‌بندی مرتب کنید، محصول تازه اضافه کنید و عکس هر محصول را تغییر دهید یا عکس تازه از دستگاه‌تان آپلود کنید. تغییرها روی همین دستگاه و همین مرورگر ذخیره می‌شود و فوراً در فروشگاه دیده می‌شود.</div>
+          <div class="owner-help" data-i18n="ownerHelp">راهنما: این‌جا می‌توانید دسته‌بندی‌ها را خودتان بسازید، نام و عکس‌شان را تغییر دهید، محصول تازه اضافه کنید و عکس هر محصول را تغییر دهید یا عکس تازه از دستگاه‌تان آپلود کنید. تغییرها روی همین دستگاه و همین مرورگر ذخیره می‌شود و فوراً در فروشگاه دیده می‌شود.</div>
           <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
             <button class="btn btn-brand" id="addProductBtn" type="button" style="flex:1" data-i18n="addProduct">+ افزودن محصول جدید</button>
             <button class="btn btn-ghost" id="lockOwnerBtn" type="button" data-i18n="lockBtn">قفل کردن بخش مالک</button>
           </div>
+
+          <!-- دانلود فایل فروشگاه برای هاستینگ در گیت‌هاب -->
+          <div style="border:1.5px solid var(--brand);background:var(--surface-2);border-radius:12px;padding:0.9rem 1rem;margin-top:1rem">
+            <div class="owner-section-title" style="margin-top:0" data-i18n="publishTitle">دانلود برای هاستینگ در گیت‌هاب</div>
+            <p style="margin:0 0 0.7rem;color:var(--ink-soft);font-size:0.93rem" data-i18n="publishText">هر وقت محصول تازه اضافه کردید یا تغییری دادید — حتی وقتی آفلاین هستید — این دکمه را بزنید: یک فایل کامل index.html با همهٔ محصول‌ها، قیمت‌ها، عکس‌ها و دسته‌بندی‌های فعلی دانلود می‌شود. آن فایل را به ریو (Muse) بفرستید تا در گیت‌هاب هاست کند؛ بعد از هاست شدن، همهٔ مشتریان نسخهٔ تازه را می‌بینند.</p>
+            <button class="btn btn-brand btn-block" id="downloadShopBtn" type="button">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+              <span data-i18n="downloadShop">دانلود فایل فروشگاه (index.html) برای گیت‌هاب</span>
+            </button>
+          </div>
+
+          <!-- مدیریت دسته‌بندی‌ها -->
+          <div class="owner-section-title" data-i18n="catsTitle">مدیریت دسته‌بندی‌ها</div>
+          <p class="wa-note" style="text-align:start;margin:0 0 0.7rem" data-i18n="catsHelp">دسته‌ها را این‌جا خودتان بسازید، نام‌شان را تغییر دهید، برای‌شان عکس بگذارید یا حذف‌شان کنید. مشتری در صفحهٔ اصلی اول دسته‌ها را می‌بیند و با زدن هر دسته، همهٔ محصول‌های همان دسته را با عکس و نام می‌بیند.</p>
+          <div id="ownerCatList"></div>
+          <button class="btn btn-ghost btn-block" id="addCatBtn" type="button" data-i18n="addCat">+ افزودن دستهٔ جدید</button>
+
+          <!-- Add / edit category form -->
+          <form id="ownerCatForm" class="hidden" novalidate style="margin-top:0.8rem">
+            <div class="owner-section-title" id="catFormTitle">افزودن دستهٔ جدید</div>
+            <div class="field">
+              <label for="ocName"><span data-i18n="catNameL">نام دسته</span> <span class="req">*</span></label>
+              <input id="ocName" type="text" placeholder="مثلاً آرد" data-i18n-ph="catNamePh" />
+            </div>
+            <div class="field">
+              <label data-i18n="catImgL">عکس دسته</label>
+              <img class="oe-photo-preview" id="ocImgPreview" alt="" />
+              <div class="field" style="margin-top:0.7rem;margin-bottom:0">
+                <label for="ocImgFile" data-i18n="oeImgUploadL">آپلود عکس تازه از دستگاه</label>
+                <input id="ocImgFile" type="file" accept="image/*" />
+              </div>
+              <p class="wa-note" style="text-align:start;margin-top:0.35rem" data-i18n="catImgHint">اگر عکسی انتخاب نکنید، عکس اولین محصول همین دسته در صفحهٔ اصلی نشان داده می‌شود.</p>
+            </div>
+            <div class="field">
+              <label for="ocImg" data-i18n="oeImgPickL">یا یکی از عکس‌های فروشگاه</label>
+              <select id="ocImg"></select>
+            </div>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+              <button class="btn btn-brand" type="submit" style="flex:1" data-i18n="saveCat">ذخیرهٔ دسته</button>
+              <button class="btn btn-ghost" id="cancelCatBtn" type="button" data-i18n="cancel">لغو</button>
+            </div>
+          </form>
 
           <!-- Add / edit product form -->
           <form id="ownerEditForm" class="hidden" novalidate style="margin-top:0.5rem">
@@ -857,6 +933,9 @@
         { id: "powder", name: "پودر کالاشویی ۱۰ کیلویی", cat: "پودر کالاشویی", unit: "بوجی ۱۰ کیلویی", pack: "بوجی", min: "۱ بوجی", price: 890, oldPrice: 980, offer: "پیشنهاد ویژه: مناسب هوتل‌ها و کالاشویی‌ها — هر بوجی ۹۰ افغانی ارزان‌تر.", img: "data:image/jpeg;base64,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", alt: "بوجی ده کیلویی پودر کالاشویی", desc: "پودر کالاشویی با کف مناسب و قدرت پاک‌کنندگی بالا، اقتصادی برای هوتل‌ها، حمام‌ها و کالاشویی‌های بزرگ." }
       ];
       /*__PRODUCTS_END__*/
+      /*__CATS_START__*/
+      var BAKED_CATS = [];
+      /*__CATS_END__*/
       var CATEGORIES = ["همه", "برنج", "آرد", "روغن", "بوره", "دال عدس", "نخود", "لوبیا", "چای سبز", "چای سیاه", "مکرونی", "رب", "پودر کالاشویی"];
       /* دسته‌ها از خودِ محصول‌ها ساخته می‌شوند تا قابل استفادهٔ دوباره باشند:
          ترتیب ثابتِ دسته‌های شناخته‌شده حفظ می‌شود و دسته‌های نوِ مالک در آخر می‌آیند.
@@ -887,7 +966,7 @@
           var raw = localStorage.getItem(LS_KEY);
           if (raw) {
             var s = JSON.parse(raw);
-            if (s && typeof s === "object") return { pinHash: s.pinHash || null, products: s.products || null, wa: s.wa || null };
+            if (s && typeof s === "object") return { pinHash: s.pinHash || null, products: s.products || null, wa: s.wa || null, cats: s.cats || null };
           }
         } catch (e) {}
         return { pinHash: null, products: null, wa: null };
@@ -899,6 +978,11 @@
       if (ownerStore.products && ownerStore.products.length) {
         PRODUCTS = ownerStore.products;
         PRODUCTS.forEach(function (p) { if (p.cat && CATEGORIES.indexOf(p.cat) === -1) CATEGORIES.push(p.cat); });
+      }
+      /* دسته‌هایی که داخل فایل هاست‌شده پخته شده‌اند (نام + عکس دسته) — وقتی
+         روی این دستگاه هنوز دسته‌ای ذخیره نشده، همان‌ها به کار می‌روند */
+      if ((!ownerStore.cats || !ownerStore.cats.length) && typeof BAKED_CATS !== "undefined" && BAKED_CATS.length) {
+        ownerStore.cats = BAKED_CATS;
       }
 
       /* ---------- زبان: دری / English ---------- */
@@ -942,10 +1026,23 @@
           lockNote: "این رمز فقط یک قفل ساده روی همین دستگاه و همین مرورگر است. چون این صفحهٔ عمومی سرور ندارد، این رمز امنیت قوی نیست — آن را مثل رمز بانکی حساب نکنید. رمز فقط به صورت رمزگذاری‌شده (هش) در همین مرورگر ذخیره می‌شود، نه به شکل اصلی‌اش.",
           pinTooShort: "رمز باید حداقل ۴ رقم یا حرف باشد.", pinMismatch: "رمز و تکرار آن یکسان نیست.",
           pinWrong: "رمز نادرست است. دوباره کوشش کنید.", pinCreated: "رمز ساخته شد",
-          ownerHelp: "راهنما: این‌جا می‌توانید محصول‌ها را بر اساس دسته‌بندی مرتب کنید، محصول تازه اضافه کنید و عکس هر محصول را تغییر دهید یا عکس تازه از دستگاه‌تان آپلود کنید. تغییرها روی همین دستگاه و همین مرورگر ذخیره می‌شود و فوراً در فروشگاه دیده می‌شود.",
+          ownerHelp: "راهنما: این‌جا می‌توانید دسته‌بندی‌ها را خودتان بسازید، نام و عکس‌شان را تغییر دهید، محصول تازه اضافه کنید و عکس هر محصول را تغییر دهید یا عکس تازه از دستگاه‌تان آپلود کنید. تغییرها روی همین دستگاه و همین مرورگر ذخیره می‌شود و فوراً در فروشگاه دیده می‌شود. برای فرستادن تغییرها به هاستینگ گیت‌هاب، دکمهٔ دانلود در همین بخش را بزنید و فایل دانلودشده را به ریو بفرستید.",
           oeImgUploadL: "آپلود عکس تازه از دستگاه", oeImgHint: "عکس تازه را از دستگاه‌تان انتخاب کنید تا جای عکس فعلی را بگیرد.",
           oeImgPickL: "یا یکی از عکس‌های فروشگاه", photoReady: "عکس تازه آماده شد — با ذخیرهٔ محصول ثبت می‌شود",
           catProducts: "{n} محصول",
+          catsHeading: "دسته‌بندی محصولات", backToCats: "بازگشت به دسته‌بندی‌ها",
+          emptyCat: "در این دسته هنوز محصولی نیست.",
+          catsTitle: "مدیریت دسته‌بندی‌ها",
+          catsHelp: "دسته‌ها را این‌جا خودتان بسازید، نام‌شان را تغییر دهید، برای‌شان عکس بگذارید یا حذف‌شان کنید. مشتری در صفحهٔ اصلی اول دسته‌ها را می‌بیند و با زدن هر دسته، همهٔ محصول‌های همان دسته را با عکس و نام می‌بیند.",
+          addCat: "+ افزودن دستهٔ جدید", addCatTitle: "افزودن دستهٔ جدید", editCatTitle: "ویرایش دسته",
+          catNameL: "نام دسته", catNamePh: "مثلاً آرد", catImgL: "عکس دسته",
+          catImgHint: "اگر عکسی انتخاب نکنید، عکس اولین محصول همین دسته در صفحهٔ اصلی نشان داده می‌شود.",
+          saveCat: "ذخیرهٔ دسته", catSaved: "دسته ذخیره شد",
+          catDeleted: "دسته حذف شد — محصول‌هایش به دستهٔ دیگری رفت",
+          catExists: "دسته‌ای با این نام از قبل وجود دارد", needCatName: "نام دسته را بنویسید",
+          catNeedOther: "این تنها دستهٔ فروشگاه است — اول یک دستهٔ دیگر بسازید",
+          deleteCatConfirm: "برای حذف، دوباره بزنید",
+          addToCat: "+ افزودن محصولِ این دسته", addProdShort: "+ افزودن محصول",
           ownerWa: "سفارش‌های مشتریان به واتس‌اپ شما می‌رسد: {num}",
           waTitle: "شمارهٔ واتس‌اپ مالک", waCurrentL: "شمارهٔ فعلی:", waNewL: "شمارهٔ جدید",
           waHelp: "شماره را به شکل 07xxxxxxxx یا با +93 بنویسید. بعد از ذخیره، سفارش‌های مشتریان از همین دستگاه به شمارهٔ جدید می‌رود. برای این‌که شمارهٔ جدید برای همهٔ مشتریان در گیت‌هاب هم شود، «دانلود فایل به‌روزشدهٔ فروشگاه» را بزنید و فایل دانلودشده را به ریو (Muse) بفرستید.",
@@ -960,9 +1057,9 @@
           oeOfferPh: "مثلاً برای خرید ۱۰ بوجی یا بیشتر، تخفیف ویژه", oeDescPh: "توضیح کوتاه و روشن دربارهٔ محصول…",
           visShow: "نمایش داده شود", visHide: "مخفی باشد",
           saveProduct: "ذخیرهٔ محصول", cancel: "لغو", productsTitle: "محصولات فروشگاه",
-          publishTitle: "منتشر کردن برای همهٔ مشتریان",
-          publishText: "یک نسخهٔ کامل از فروشگاه با قیمت‌ها و ویرایش‌های فعلی دانلود می‌شود. آن فایل را به ریو (Muse) بفرستید تا در گیت‌هاب بارگذاری کند — بعد از آن همهٔ مشتریان قیمت‌های جدید را می‌بینند.",
-          downloadShop: "دانلود فایل به‌روزشدهٔ فروشگاه",
+          publishTitle: "دانلود برای هاستینگ در گیت‌هاب",
+          publishText: "هر وقت محصول تازه اضافه کردید یا تغییری دادید — حتی وقتی آفلاین هستید — این دکمه را بزنید: یک فایل کامل index.html با همهٔ محصول‌ها، قیمت‌ها، عکس‌ها و دسته‌بندی‌های فعلی دانلود می‌شود. آن فایل را به ریو (Muse) بفرستید تا در گیت‌هاب هاست کند؛ بعد از هاست شدن، همهٔ مشتریان نسخهٔ تازه را می‌بینند.",
+          downloadShop: "دانلود فایل فروشگاه (index.html) برای گیت‌هاب",
           changePinTitle: "تغییر رمز (PIN)", cpCurrentL: "رمز فعلی", cpNewL: "رمز جدید", cpConfirmL: "تکرار رمز جدید",
           changePinBtn: "تغییر رمز",
           cpWrong: "رمز فعلی نادرست است.", cpShort: "رمز جدید باید حداقل ۴ رقم یا حرف باشد.",
@@ -975,7 +1072,7 @@
           productHidden: "محصول از مشتریان مخفی شد", productShown: "محصول دوباره در فروشگاه دیده می‌شود", productDeleted: "محصول حذف شد",
           needName: "نام محصول را بنویسید", needPrice: "قیمت درست را بنویسید",
           productSaved: "محصول ذخیره شد — فعلاً فقط روی همین دستگاه",
-          shopDownloaded: "فایل به‌روزشدهٔ فروشگاه دانلود شد — آن را به ریو بفرستید",
+          shopDownloaded: "فایل index.html دانلود شد — آن را برای هاست در گیت‌هاب به ریو بفرستید",
           noPhoto: "بدون عکس", photoPrefix: "عکس: ",
           pleaseWait: "لطفاً یک لحظه صبر کنید…",
         },
@@ -1016,10 +1113,23 @@
           lockNote: "This PIN is only a light lock on this device and this browser. Because this public page has no server, the PIN is not strong security — do not treat it like a bank PIN. The PIN is stored only as a hash in this browser, never in its original form.",
           pinTooShort: "PIN must be at least 4 digits or letters.", pinMismatch: "PIN and its repeat do not match.",
           pinWrong: "Wrong PIN. Try again.", pinCreated: "PIN created",
-          ownerHelp: "Guide: Here you can organise products by category, add new products, and change a product's photo or upload a new one from your device. Changes are saved on this device in this browser and appear in the shop right away.",
+          ownerHelp: "Guide: Here you can create categories yourself, change their name and photo, add new products, and change a product's photo or upload a new one from your device. Changes are saved on this device in this browser and appear in the shop right away. To send your changes to GitHub hosting, tap the download button in this section and send the downloaded file to Rio.",
           oeImgUploadL: "Upload a new photo from your device", oeImgHint: "Pick a new photo from your device to replace the current one.",
           oeImgPickL: "Or one of the shop photos", photoReady: "New photo ready — it will be saved with the product",
           catProducts: "{n} products",
+          catsHeading: "Product categories", backToCats: "Back to categories",
+          emptyCat: "No products in this category yet.",
+          catsTitle: "Manage categories",
+          catsHelp: "Create categories here yourself, rename them, give them a photo, or delete them. On the main page customers first see the categories; tapping one opens all of its products with their photos and names.",
+          addCat: "+ Add new category", addCatTitle: "Add new category", editCatTitle: "Edit category",
+          catNameL: "Category name", catNamePh: "e.g. Flour", catImgL: "Category photo",
+          catImgHint: "If you pick no photo, the first product photo of this category is shown on the main page.",
+          saveCat: "Save category", catSaved: "Category saved",
+          catDeleted: "Category deleted — its products moved to another category",
+          catExists: "A category with this name already exists", needCatName: "Enter the category name",
+          catNeedOther: "This is the shop's only category — create another one first",
+          deleteCatConfirm: "Tap again to delete",
+          addToCat: "+ Add a product to this category", addProdShort: "+ Add product",
           ownerWa: "Customer orders arrive on your WhatsApp: {num}",
           waTitle: "Owner WhatsApp number", waCurrentL: "Current number:", waNewL: "New number",
           waHelp: "Enter the number as 07xxxxxxxx or with +93. After saving, customer orders from this device go to the new number. To make the new number apply to all customers on GitHub too, tap “Download updated shop file” and send the downloaded file to Rio (Muse).",
@@ -1034,9 +1144,9 @@
           oeOfferPh: "e.g. Special discount for 10 sacks or more", oeDescPh: "A short, clear description of the product…",
           visShow: "Show it", visHide: "Hide it",
           saveProduct: "Save product", cancel: "Cancel", productsTitle: "Shop products",
-          publishTitle: "Publish to all customers",
-          publishText: "A complete copy of the shop with the current prices and edits will be downloaded. Send that file to Rio (Muse) to upload to GitHub — after that, all customers will see the new prices.",
-          downloadShop: "Download updated shop file",
+          publishTitle: "Download for GitHub hosting",
+          publishText: "Whenever you add a new product or make any change — even while you are offline — tap this button: a complete index.html file is downloaded with all current products, prices, photos and categories baked in. Send that file to Rio (Muse) to host it on GitHub; once hosted, every customer sees the new version.",
+          downloadShop: "Download shop file (index.html) for GitHub",
           changePinTitle: "Change PIN", cpCurrentL: "Current PIN", cpNewL: "New PIN", cpConfirmL: "Repeat new PIN",
           changePinBtn: "Change PIN",
           cpWrong: "Current PIN is wrong.", cpShort: "New PIN must be at least 4 digits or letters.",
@@ -1049,7 +1159,7 @@
           productHidden: "Product hidden from customers", productShown: "Product is visible in the shop again", productDeleted: "Product deleted",
           needName: "Enter the product name", needPrice: "Enter a valid price",
           productSaved: "Product saved — on this device only for now",
-          shopDownloaded: "Updated shop file downloaded — send it to Rio",
+          shopDownloaded: "index.html downloaded — send it to Rio to host on GitHub",
           noPhoto: "No photo", photoPrefix: "Photo: ",
           pleaseWait: "Please wait a moment…",
         }
@@ -1084,7 +1194,7 @@
         if (typeof cartStepName !== "undefined") goStep(cartStepName);
         refreshDetailTexts();
         var os = document.getElementById("ownerSheet");
-        if (os && !os.hidden) { if (ownerUnlocked) renderOwnerList(); else renderOwnerLock(); }
+        if (os && !os.hidden) { if (ownerUnlocked) { renderOwnerList(); renderOwnerCatList(); } else renderOwnerLock(); }
         applyWaNumber();
         refreshWaUI();
       }
@@ -1125,39 +1235,112 @@
       var grid = document.getElementById("productGrid");
       var cardById = {}; /* id -> card element, for the photo flight into the detail view */
       var emptyMsg = document.getElementById("emptyMsg");
-      var catBar = document.getElementById("catBar");
+      var catTiles = document.getElementById("catTiles");
+      var catsHeading = document.getElementById("catsHeading");
+      var catViewHead = document.getElementById("catViewHead");
       var searchInput = document.getElementById("searchInput");
       var activeCat = "همه";
 
+      /* همهٔ دسته‌ها: دسته‌های روی محصول‌ها + دسته‌هایی که مالک در بخش
+         «مدیریت دسته‌بندی‌ها» ساخته است (حتی اگر هنوز محصولی نداشته باشند) */
+      function allCategories() {
+        var list = catsFromProducts(PRODUCTS);
+        (ownerStore.cats || []).forEach(function (cm) {
+          if (cm && cm.name && list.indexOf(cm.name) === -1) list.push(cm.name);
+        });
+        return list;
+      }
+      function getCatMeta(name) {
+        return (ownerStore.cats || []).filter(function (cm) { return cm && cm.name === name; })[0] || null;
+      }
+      /* عکس روی کارت دسته در صفحهٔ اصلی: عکس انتخابی مالک، وگرنه عکس اولین محصول همان دسته */
+      function catCover(c) {
+        var meta = getCatMeta(c);
+        if (meta && meta.img) return meta.img;
+        var p = PRODUCTS.filter(function (x) { return x.cat === c && !x.hidden && x.img; })[0] ||
+                PRODUCTS.filter(function (x) { return x.cat === c && x.img; })[0];
+        return p ? p.img : PLACEHOLDER_IMG;
+      }
       function buildCatBar() {
         refreshCategories();
-        if (CATEGORIES.indexOf(activeCat) === -1) activeCat = "همه";
-        catBar.innerHTML = "";
-        CATEGORIES.forEach(function (c, ci) {
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "chip"; b.textContent = catName(c);
-          b.style.setProperty("--ci", String(ci));
-          b.setAttribute("aria-pressed", c === activeCat ? "true" : "false");
-          b.addEventListener("click", function () {
-            if (c === activeCat) return;
-            activeCat = c;
-            catBar.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-            fadeRenderGrid();
-          });
-          catBar.appendChild(b);
-        });
+        CATEGORIES = ["همه"].concat(allCategories());
+        if (activeCat !== "همه" && allCategories().indexOf(activeCat) === -1) activeCat = "همه";
+        renderGrid();
       }
       buildCatBar();
 
+      /* نمای فعلی صفحهٔ اصلی: فهرست دسته‌ها / محصول‌های یک دسته / نتایج جستجو */
+      function currentView() {
+        if (searchInput.value.trim()) return "search";
+        return activeCat === "همه" ? "cats" : "products";
+      }
+      function scrollToShopTop() {
+        var wrap = document.querySelector(".wrap");
+        if (!wrap) return;
+        var y = wrap.getBoundingClientRect().top + (window.scrollY || 0) - 70;
+        window.scrollTo({ top: Math.max(0, y), behavior: REDUCED ? "auto" : "smooth" });
+      }
+      function openCategory(c) {
+        activeCat = c;
+        fadeRenderGrid();
+        scrollToShopTop();
+      }
+      document.getElementById("backToCatsBtn").addEventListener("click", function () {
+        activeCat = "همه";
+        fadeRenderGrid();
+        scrollToShopTop();
+      });
+      /* کارت‌های دسته در صفحهٔ اصلی: عکس + نام دسته + شمار محصول‌ها.
+         با زدن هر کارت، همان دسته باز می‌شود و همهٔ محصول‌هایش دیده می‌شوند. */
+      function renderCatTiles() {
+        catTiles.innerHTML = "";
+        allCategories().forEach(function (c, ci) {
+          var n = PRODUCTS.filter(function (p) { return p.cat === c && !p.hidden; }).length;
+          var tile = document.createElement("button");
+          tile.type = "button"; tile.className = "cat-tile";
+          tile.style.setProperty("--ci", String(ci));
+          tile.setAttribute("aria-label", catName(c) + " — " + t("catProducts").replace("{n}", faNum(n)));
+          tile.innerHTML =
+            '<span class="ct-photo"><img src="' + catCover(c) + '" alt="' + escapeHtml(catName(c)) + '" loading="lazy" /></span>' +
+            '<span class="ct-body"><span class="ct-name">' + escapeHtml(catName(c)) + '</span>' +
+            '<span class="owner-cat-count">' + t("catProducts").replace("{n}", faNum(n)) + "</span></span>";
+          tile.addEventListener("click", function () { openCategory(c); });
+          catTiles.appendChild(tile);
+        });
+      }
+
       function renderGrid() {
+        var view = currentView();
         var q = searchInput.value.trim();
+        if (view === "cats") {
+          grid.innerHTML = "";
+          cardById = {};
+          grid.classList.add("hidden");
+          catViewHead.classList.add("hidden");
+          catsHeading.classList.remove("hidden");
+          catTiles.classList.remove("hidden");
+          renderCatTiles();
+          emptyMsg.classList.add("hidden");
+          return;
+        }
+        catTiles.classList.add("hidden");
+        catsHeading.classList.add("hidden");
+        grid.classList.remove("hidden");
+        if (view === "products") {
+          catViewHead.classList.remove("hidden");
+          document.getElementById("catViewTitle").textContent = catName(activeCat);
+          var inCat = PRODUCTS.filter(function (p) { return p.cat === activeCat && !p.hidden; }).length;
+          document.getElementById("catViewCount").textContent = t("catProducts").replace("{n}", faNum(inCat));
+        } else {
+          catViewHead.classList.add("hidden");
+        }
         grid.innerHTML = "";
         cardById = {};
         var shown = 0;
         PRODUCTS.forEach(function (p) {
           if (p.hidden) return;
-          if (activeCat !== "همه" && p.cat !== activeCat) return;
-          if (q && p.name.indexOf(q) === -1 && p.cat.indexOf(q) === -1) return;
+          if (view === "products" && p.cat !== activeCat) return;
+          if (q && p.name.indexOf(q) === -1 && p.cat.indexOf(q) === -1 && catName(p.cat).indexOf(q) === -1) return;
           shown++;
           var card = document.createElement("button");
           card.type = "button"; card.className = "card";
@@ -1184,6 +1367,7 @@
           cardById[p.id] = card;
           grid.appendChild(card);
         });
+        emptyMsg.textContent = view === "products" ? t("emptyCat") : t("notFound");
         emptyMsg.classList.toggle("hidden", shown > 0);
       }
       searchInput.addEventListener("input", renderGrid);
@@ -1669,7 +1853,9 @@
         document.getElementById("ownerLock").classList.add("hidden");
         document.getElementById("ownerPanel").classList.remove("hidden");
         document.getElementById("ownerEditForm").classList.add("hidden");
+        document.getElementById("ownerCatForm").classList.add("hidden");
         renderOwnerList();
+        renderOwnerCatList();
         refreshWaUI();
       }
       document.getElementById("openOwnerBtn").addEventListener("click", openOwner);
@@ -1700,7 +1886,12 @@
           if (!inCat.length) return;
           var head = document.createElement("div");
           head.className = "owner-cat-head";
-          head.innerHTML = "<span>" + escapeHtml(catName(c)) + '</span><span class="owner-cat-count">' + t("catProducts").replace("{n}", faNum(inCat.length)) + "</span>";
+          head.innerHTML = "<span>" + escapeHtml(catName(c)) + '</span><span style="display:inline-flex;gap:0.45rem;align-items:center;flex-wrap:wrap"><span class="owner-cat-count">' + t("catProducts").replace("{n}", faNum(inCat.length)) + '</span></span>';
+          /* افزودن سریع محصولِ یک شرکت دیگر به همین دسته — با قیمت، عکس و توضیحاتِ خودش */
+          var addBtn = document.createElement("button");
+          addBtn.type = "button"; addBtn.className = "small-btn"; addBtn.textContent = t("addToCat");
+          addBtn.addEventListener("click", function () { startEdit(null, c); });
+          head.querySelector("span:last-child").appendChild(addBtn);
           box.appendChild(head);
           inCat.forEach(function (p) { appendOwnerRow(box, p); });
         });
@@ -1744,6 +1935,166 @@
           box.appendChild(row);
       }
 
+      /* ----- مدیریت دسته‌بندی‌ها در بخش مالک -----
+         مالک خودش دسته می‌سازد، نام و عکسش را تغییر می‌دهد یا حذفش می‌کند —
+         بدون ویرایش دستیِ تک‌تک محصول‌ها. نام و عکس دسته‌ها در
+         ownerStore.cats می‌ماند تا دسته‌های خالی هم در صفحهٔ اصلی بمانند.
+         حذف یک دسته، محصول‌هایش را به اولین دستهٔ دیگر می‌برد تا هیچ
+         محصولی بی‌دسته نماند؛ تغییر نام، نام همهٔ محصول‌های آن دسته را
+         یک‌جا عوض می‌کند. */
+      var editingCat = null; /* نام دسته‌ای که ویرایش می‌شود؛ null = دستهٔ تازه */
+      var ocImgCustom = null; /* عکس آپلودشدهٔ مالک (data URL) برای دسته‌ای که ویرایش می‌شود */
+      function setCatMeta(name, img) {
+        if (!ownerStore.cats) ownerStore.cats = [];
+        var m = getCatMeta(name);
+        if (m) { if (img !== undefined) m.img = img; }
+        else ownerStore.cats.push({ name: name, img: img || "" });
+        saveOwnerStore();
+      }
+      function removeCatMeta(name) {
+        if (!ownerStore.cats) return;
+        ownerStore.cats = ownerStore.cats.filter(function (cm) { return !cm || cm.name !== name; });
+        saveOwnerStore();
+      }
+      function renderOwnerCatList() {
+        var box = document.getElementById("ownerCatList");
+        if (!box) return;
+        box.innerHTML = "";
+        allCategories().forEach(function (c) {
+          var n = PRODUCTS.filter(function (p) { return p.cat === c; }).length;
+          var row = document.createElement("div");
+          row.className = "owner-item";
+          row.innerHTML =
+            '<img src="' + catCover(c) + '" alt="" />' +
+            '<div class="oi-info"><div class="oi-name">' + escapeHtml(catName(c)) + '</div>' +
+            '<div class="oi-meta">' + t("catProducts").replace("{n}", faNum(n)) + "</div></div>" +
+            '<div class="oi-actions">' +
+            '<button type="button" class="small-btn" data-act="edit">' + t("edit") + "</button>" +
+            '<button type="button" class="small-btn" data-act="addp">' + t("addProdShort") + "</button>" +
+            '<button type="button" class="small-btn danger" data-act="del">' + t("deleteBtn") + "</button>" +
+            "</div>";
+          row.querySelector('[data-act="edit"]').addEventListener("click", function () { startEditCat(c); });
+          row.querySelector('[data-act="addp"]').addEventListener("click", function () { startEdit(null, c); });
+          var delBtn = row.querySelector('[data-act="del"]');
+          delBtn.addEventListener("click", function () {
+            if (delBtn.getAttribute("data-confirm") === "1") { deleteCategory(c); return; }
+            delBtn.setAttribute("data-confirm", "1");
+            delBtn.textContent = t("deleteCatConfirm");
+            setTimeout(function () { delBtn.removeAttribute("data-confirm"); delBtn.textContent = t("deleteBtn"); }, 3500);
+          });
+          box.appendChild(row);
+        });
+      }
+      function deleteCategory(name) {
+        var others = allCategories().filter(function (c) { return c !== name; });
+        if (!others.length) { showToast(t("catNeedOther")); return; }
+        var target = others[0];
+        PRODUCTS.forEach(function (p) { if (p.cat === name) p.cat = target; });
+        persistProducts();
+        removeCatMeta(name);
+        if (activeCat === name) activeCat = "همه";
+        if (editingCat === name) { document.getElementById("ownerCatForm").classList.add("hidden"); editingCat = null; }
+        buildCatBar();
+        renderGrid();
+        renderOwnerList();
+        renderOwnerCatList();
+        showToast(t("catDeleted"));
+      }
+      function fillCatImgSelect(selected) {
+        var sel = document.getElementById("ocImg");
+        sel.innerHTML = "";
+        var o0 = document.createElement("option");
+        o0.value = ""; o0.textContent = t("noPhoto");
+        sel.appendChild(o0);
+        ASSET_PHOTOS.forEach(function (src) {
+          var o = document.createElement("option");
+          o.value = src;
+          var used = PRODUCTS.filter(function (p) { return p.img === src; })[0];
+          o.textContent = t("photoPrefix") + (used ? used.name : src);
+          sel.appendChild(o);
+        });
+        if (selected && ASSET_PHOTOS.indexOf(selected) === -1 && selected.indexOf("data:") !== 0) {
+          var ox = document.createElement("option");
+          ox.value = selected; ox.textContent = t("photoPrefix") + selected;
+          sel.appendChild(ox);
+        }
+        sel.value = selected || "";
+      }
+      function updateOcPreview() {
+        var prev = document.getElementById("ocImgPreview");
+        if (prev) prev.src = ocImgCustom || document.getElementById("ocImg").value || (editingCat ? catCover(editingCat) : PLACEHOLDER_IMG);
+      }
+      document.getElementById("ocImg").addEventListener("change", function () {
+        ocImgCustom = null;
+        updateOcPreview();
+      });
+      /* آپلود عکس دسته از دستگاه مالک — مثل عکس محصول، کوچک می‌شود تا در ذخیرهٔ مرورگر جا شود */
+      document.getElementById("ocImgFile").addEventListener("change", function () {
+        var f = this.files && this.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var max = 720;
+            var scale = Math.min(1, max / Math.max(img.width, img.height));
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(img.width * scale));
+            cv.height = Math.max(1, Math.round(img.height * scale));
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            try { ocImgCustom = cv.toDataURL("image/jpeg", 0.82); }
+            catch (e) { ocImgCustom = reader.result; }
+            updateOcPreview();
+            showToast(t("photoReady"));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(f);
+      });
+      function startEditCat(name) {
+        editingCat = name || null;
+        document.getElementById("catFormTitle").textContent = name ? t("editCatTitle") : t("addCatTitle");
+        document.getElementById("ocName").value = name || "";
+        var meta = name ? getCatMeta(name) : null;
+        ocImgCustom = (meta && meta.img && meta.img.indexOf("data:") === 0) ? meta.img : null;
+        document.getElementById("ocImgFile").value = "";
+        fillCatImgSelect(ocImgCustom ? "" : (meta ? meta.img : ""));
+        updateOcPreview();
+        var form = document.getElementById("ownerCatForm");
+        form.classList.remove("hidden");
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      document.getElementById("addCatBtn").addEventListener("click", function () { startEditCat(null); });
+      document.getElementById("cancelCatBtn").addEventListener("click", function () {
+        document.getElementById("ownerCatForm").classList.add("hidden");
+        editingCat = null;
+      });
+      document.getElementById("ownerCatForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var newName = resolveCategory(document.getElementById("ocName").value);
+        if (!newName) { showToast(t("needCatName")); return; }
+        if (newName !== editingCat && allCategories().indexOf(newName) !== -1) { showToast(t("catExists")); return; }
+        var img = ocImgCustom || document.getElementById("ocImg").value || "";
+        if (editingCat && newName !== editingCat) {
+          /* تغییر نام: همهٔ محصول‌های این دسته یک‌جا به نام تازه می‌روند */
+          PRODUCTS.forEach(function (p) { if (p.cat === editingCat) p.cat = newName; });
+          persistProducts();
+          var oldMeta = getCatMeta(editingCat);
+          removeCatMeta(editingCat);
+          setCatMeta(newName, img || (oldMeta ? oldMeta.img : ""));
+          if (activeCat === editingCat) activeCat = newName;
+        } else {
+          setCatMeta(newName, img);
+        }
+        buildCatBar();
+        renderGrid();
+        renderOwnerList();
+        renderOwnerCatList();
+        document.getElementById("ownerCatForm").classList.add("hidden");
+        editingCat = null;
+        showToast(t("catSaved"));
+      });
+
       /* ----- فورم افزودن / ویرایش محصول ----- */
       /* نام دسته‌ای را که مالک نوشته به دستهٔ ذخیره‌شده برمی‌گرداند:
          در حالت انگلیسی، نام انگلیسیِ یک دستهٔ موجود (مثل Rice) به همان دستهٔ دری (برنج) وصل می‌شود. */
@@ -1761,7 +2112,7 @@
            یکی را انتخاب کند یا نام تازه بنویسد. */
         var list = document.getElementById("oeCatList");
         list.innerHTML = "";
-        var cats = catsFromProducts(PRODUCTS);
+        var cats = allCategories();
         if (selected && cats.indexOf(selected) === -1) cats.push(selected);
         cats.forEach(function (c) {
           var o = document.createElement("option");
@@ -1824,7 +2175,7 @@
         };
         reader.readAsDataURL(f);
       });
-      function startEdit(p) {
+      function startEdit(p, presetCat) {
         editingId = p ? p.id : null;
         document.getElementById("editFormTitle").textContent = p ? t("editTitle") : t("addTitle");
         document.getElementById("oeName").value = p ? p.name : "";
@@ -1833,7 +2184,7 @@
         document.getElementById("oeUnit").value = p ? p.unit : "";
         document.getElementById("oeOffer").value = p ? (p.offer || "") : "";
         document.getElementById("oeDesc").value = p ? (p.desc || "") : "";
-        fillCatSelect(p ? p.cat : null);
+        fillCatSelect(p ? p.cat : (presetCat || null));
         oeImgCustom = (p && p.img && p.img.indexOf("data:") === 0) ? p.img : null;
         document.getElementById("oeImgFile").value = "";
         fillImgSelect(oeImgCustom ? "" : (p ? p.img : ""));
@@ -1886,6 +2237,66 @@
         document.getElementById("ownerEditForm").classList.add("hidden");
         editingId = null;
         showToast(t("productSaved"));
+      });
+
+      /* ----- دانلود فایل فروشگاه برای هاستینگ در گیت‌هاب -----
+         یک کاپی کامل از همین صفحه دانلود می‌شود که محصول‌ها، دسته‌ها و
+         شمارهٔ واتس‌اپ فعلی داخلش «پخته» شده‌اند؛ پس فایل دانلودشده بدون
+         نیاز به ذخیرهٔ این مرورگر، همهٔ تغییرهای مالک را دارد و آمادهٔ
+         بارگذاری به جای index.html در گیت‌هاب است. آفلاین هم کار می‌کند
+         چون هیچ درخواستی به شبکه فرستاده نمی‌شود. */
+      document.getElementById("downloadShopBtn").addEventListener("click", function () {
+        var clone = document.documentElement.cloneNode(true);
+        var g = clone.querySelector("#productGrid"); if (g) g.innerHTML = "";
+        var ct = clone.querySelector("#catTiles"); if (ct) ct.innerHTML = "";
+        var ci = clone.querySelector("#cartItems"); if (ci) ci.innerHTML = "";
+        var ol = clone.querySelector("#ownerList"); if (ol) ol.innerHTML = "";
+        var ocl = clone.querySelector("#ownerCatList"); if (ocl) ocl.innerHTML = "";
+        var op = clone.querySelector("#ownerPanel"); if (op) op.classList.add("hidden");
+        var ok = clone.querySelector("#ownerLock"); if (ok) ok.classList.remove("hidden");
+        var ef = clone.querySelector("#ownerEditForm"); if (ef) ef.classList.add("hidden");
+        var cf = clone.querySelector("#ownerCatForm"); if (cf) cf.classList.add("hidden");
+        clone.querySelectorAll(".sheet").forEach(function (s) { s.classList.remove("open"); s.setAttribute("hidden", ""); });
+        var sc = clone.querySelector("#scrim"); if (sc) sc.classList.remove("open");
+        var bd = clone.querySelector("body"); if (bd) { bd.removeAttribute("style"); bd.classList.remove("xfade"); }
+        var tst = clone.querySelector("#toast"); if (tst) tst.classList.remove("show");
+        clone.querySelectorAll(".fly-ghost, .fly-dot").forEach(function (n) { n.remove(); });
+        var si2 = clone.querySelector("#searchInput"); if (si2) si2.removeAttribute("value");
+        clone.setAttribute("lang", "fa");
+        clone.setAttribute("dir", "rtl");
+        var bl = clone.querySelector("#bootLoader");
+        if (bl) {
+          bl.classList.remove("gone"); bl.removeAttribute("style");
+          var bt = bl.querySelector("#bootText"); if (bt) bt.textContent = "لطفاً یک لحظه صبر کنید…";
+        }
+        var cnt = clone.querySelector("#cartCount"); if (cnt) cnt.textContent = "۰";
+        var html = "<!doctype html>\n" + clone.outerHTML;
+        var startMark = "/*__PRODUCTS_START__*/", endMark = "/*__PRODUCTS_END__*/";
+        var si = html.indexOf(startMark), ei = html.indexOf(endMark);
+        if (si > -1 && ei > si) {
+          var baked = startMark + "\n      var PRODUCTS = " + JSON.stringify(PRODUCTS).replace(/<\//g, "<\\/") + ";\n      " + endMark;
+          html = html.slice(0, si) + baked + html.slice(ei + endMark.length);
+        }
+        var catsStartMark = "/*__CATS_START__*/", catsEndMark = "/*__CATS_END__*/";
+        var csi = html.indexOf(catsStartMark), cei = html.indexOf(catsEndMark);
+        if (csi > -1 && cei > csi) {
+          var catsBaked = catsStartMark + "\n      var BAKED_CATS = " + JSON.stringify(ownerStore.cats || []).replace(/<\//g, "<\\/") + ";\n      " + catsEndMark;
+          html = html.slice(0, csi) + catsBaked + html.slice(cei + catsEndMark.length);
+        }
+        var waStartMark = "/*__WA_START__*/", waEndMark = "/*__WA_END__*/";
+        var wi = html.indexOf(waStartMark), wj = html.indexOf(waEndMark);
+        if (wi > -1 && wj > wi) {
+          var waBaked = waStartMark + "\n      var DEFAULT_WA = " + JSON.stringify(OWNER_WA) + ";\n      " + waEndMark;
+          html = html.slice(0, wi) + waBaked + html.slice(wj + waEndMark.length);
+        }
+        var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "index.html";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        showToast(t("shopDownloaded"));
       });
 
       /* ---------- Toast ---------- */
@@ -2051,7 +2462,7 @@
       }
       function maybeFinishBoot() {
         if (bootFinished || !bootLoader) return;
-        var gridOk = !!grid.querySelector(".card .price") || !emptyMsg.classList.contains("hidden");
+        var gridOk = !!grid.querySelector(".card .price") || !!catTiles.querySelector(".cat-tile") || !emptyMsg.classList.contains("hidden");
         if (!gridOk) return;
         var el = Date.now() - bootT0;
         if ((bootWinLoaded && el >= 700) || el >= 2600) finishBootLoader();
