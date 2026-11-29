@@ -301,6 +301,29 @@
       .order-lines .l { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; }
       .order-lines .l.total { border-top: 1px solid var(--line); margin-top: 0.4rem; padding-top: 0.5rem; font-weight: 900; }
 
+      /* Payment step */
+      .pay-section { border-top: 1px solid var(--line); margin-top: 0.4rem; padding-top: 1rem; }
+      .pay-title { font-weight: 900; font-size: 1.08rem; margin: 0 0 0.5rem; }
+      .pay-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.05rem; font-weight: 900; margin-bottom: 0.8rem; }
+      .pay-total .price { font-size: 1.25rem; }
+      .pay-opt { display: flex; gap: 0.6rem; align-items: flex-start; border: 1.5px solid var(--line); border-radius: 12px; padding: 0.75rem 0.85rem; margin-bottom: 0.6rem; cursor: pointer; background: var(--surface); }
+      .pay-opt input { margin-top: 0.25rem; accent-color: var(--brand); width: 1.15rem; height: 1.15rem; flex: none; cursor: pointer; }
+      .pay-opt .pay-opt-t { font-weight: 800; display: block; }
+      .pay-opt .pay-opt-d { color: var(--ink-soft); font-size: 0.88rem; margin-top: 0.15rem; display: block; }
+      .pay-opt.sel { border-color: var(--brand); background: var(--surface-2); }
+      .bank-card { border-radius: 14px; padding: 0.95rem 1rem; margin: 0.2rem 0 0.85rem; background: linear-gradient(135deg, var(--brand-deep), var(--brand)); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+      .bank-card .bank-name { font-weight: 900; font-size: 1.05rem; }
+      .bank-card .bank-name-en { font-size: 0.85rem; opacity: 0.85; margin-bottom: 0.3rem; }
+      .bank-card .bank-row { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-top: 0.55rem; }
+      .bank-card .bank-lab { font-size: 0.85rem; opacity: 0.85; }
+      .bank-card .bank-acc-name { font-weight: 800; direction: ltr; text-align: left; letter-spacing: 0.02em; }
+      .bank-card .bank-num { font-weight: 900; font-size: 1.3rem; letter-spacing: 0.05em; direction: ltr; }
+      .bank-card .bank-branch { font-weight: 700; }
+      .copy-acc-btn { background: #fff; color: var(--brand-deep); border: 0; border-radius: 8px; padding: 0.5rem 0.9rem; font-weight: 800; cursor: pointer; font-size: 0.92rem; font-family: inherit; }
+      .copy-acc-btn:active { transform: scale(0.97); }
+      .pay-check { display: flex !important; gap: 0.55rem; align-items: flex-start; cursor: pointer; }
+      .pay-check input { width: 1.2rem !important; height: 1.2rem; margin-top: 0.15rem; accent-color: var(--brand); flex: none; cursor: pointer; padding: 0 !important; }
+
       /* Success */
       .success-box { text-align: center; padding: 1rem 0 0.4rem; }
       .success-box .tick {
@@ -730,6 +753,49 @@
             <label for="inNote"><span data-i18n="fNote">توضیحات دیگر</span> <span class="opt" data-i18n="optional">(اختیاری)</span></label>
             <textarea id="inNote" placeholder="هر توضیح دیگری که لازم می‌دانید…" data-i18n-ph="phNote"></textarea>
           </div>
+
+          <!-- Payment: bank transfer to the owner, or cash on delivery -->
+          <div class="pay-section">
+            <h3 class="pay-title" data-i18n="payTitle">پرداخت</h3>
+            <div class="pay-total"><span data-i18n="payTotalL">مبلغ قابل پرداخت</span><span class="price" id="payTotal">۰ افغانی</span></div>
+            <label class="pay-opt sel" id="payOptBank">
+              <input type="radio" name="payMethod" id="payBank" value="bank" checked />
+              <span>
+                <span class="pay-opt-t" data-i18n="payBankT">پرداخت به حساب بانکی مالک</span>
+                <span class="pay-opt-d" data-i18n="payBankD">مبلغ سفارش را به حساب بانکی زیر انتقال دهید، سپس گزینهٔ «پرداخت کردم» را فعال کنید.</span>
+              </span>
+            </label>
+            <div id="bankBox">
+              <div class="bank-card">
+                <div class="bank-name">د افغانستان اسلامي بانک</div>
+                <div class="bank-name-en">Islamic Bank of Afghanistan</div>
+                <div class="bank-row"><span class="bank-lab" data-i18n="bankAccNameL">نام صاحب حساب</span><span class="bank-acc-name">MOHAMMAD HILAL SAHAK</span></div>
+                <div class="bank-row"><span class="bank-lab" data-i18n="bankAccNoL">شمارهٔ حساب</span><span class="bank-num">00501100019008</span></div>
+                <div class="bank-row"><span class="bank-lab" data-i18n="bankBranchL">شعبه</span><span class="bank-branch">چلستون — Chelsetoon</span></div>
+                <div style="margin-top:0.75rem">
+                  <button class="copy-acc-btn" id="copyAccBtn" type="button" data-i18n="copyAcc">کاپی شمارهٔ حساب</button>
+                </div>
+              </div>
+              <div class="field" id="f-paid">
+                <label class="pay-check" for="inPaid">
+                  <input type="checkbox" id="inPaid" />
+                  <span data-i18n="paidTick">پرداخت کردم — مبلغ را به این حساب انتقال دادم</span>
+                </label>
+                <div class="err" data-i18n="errPaid">برای پرداخت بانکی، اول مبلغ را انتقال دهید و گزینهٔ «پرداخت کردم» را فعال کنید.</div>
+              </div>
+              <div class="field" id="f-ref">
+                <label for="inRef"><span data-i18n="fRef">شمارهٔ تراکنش / رسید</span> <span class="opt" data-i18n="optional">(اختیاری)</span></label>
+                <input id="inRef" type="text" dir="ltr" style="text-align:left" placeholder="Transaction / reference no." autocomplete="off" />
+              </div>
+            </div>
+            <label class="pay-opt" id="payOptCash">
+              <input type="radio" name="payMethod" id="payCash" value="cash" />
+              <span>
+                <span class="pay-opt-t" data-i18n="payCashT">پرداخت نقدی هنگام تحویل</span>
+                <span class="pay-opt-d" data-i18n="payCashD">مبلغ را هنگام دریافت سفارش، نقدی پرداخت می‌کنم.</span>
+              </span>
+            </label>
+          </div>
         </div>
         <div class="cart-foot">
           <div class="total-row"><span data-i18n="payableTotal">مجموع قابل پرداخت</span><span class="price" id="checkoutTotal">۰ افغانی</span></div>
@@ -1009,6 +1075,15 @@
           phName: "مثلاً احمد احمدی", phCity: "مثلاً کابل", phFloor: "مثلاً ۳",
           phStreet: "نام سرک، کوچه و شمارهٔ خانه", phBuilding: "نام ساختمان یا بلاک", phNote: "هر توضیح دیگری که لازم می‌دانید…",
           payableTotal: "مجموع قابل پرداخت", submitOrder: "ثبت سفارش و ادامه برای ارسال با واتس‌اپ",
+          payTitle: "پرداخت", payTotalL: "مبلغ قابل پرداخت",
+          payBankT: "پرداخت به حساب بانکی مالک",
+          payBankD: "مبلغ سفارش را به حساب بانکی زیر انتقال دهید، سپس گزینهٔ «پرداخت کردم» را فعال کنید.",
+          bankAccNameL: "نام صاحب حساب", bankAccNoL: "شمارهٔ حساب", bankBranchL: "شعبه",
+          copyAcc: "کاپی شمارهٔ حساب", accCopied: "شمارهٔ حساب کاپی شد",
+          paidTick: "پرداخت کردم — مبلغ را به این حساب انتقال دادم",
+          errPaid: "برای پرداخت بانکی، اول مبلغ را انتقال دهید و گزینهٔ «پرداخت کردم» را فعال کنید.",
+          fRef: "شمارهٔ تراکنش / رسید",
+          payCashT: "پرداخت نقدی هنگام تحویل", payCashD: "مبلغ را هنگام دریافت سفارش، نقدی پرداخت می‌کنم.",
           doneHeading: "سفارش شما آماده است",
           doneText: "دکمهٔ واتس‌اپ در پایین را بزنید تا سفارش شما مستقیم به واتس‌اپ فروشگاه فرستاده شود.",
           whatsSend: "ارسال سفارش با واتس‌اپ",
@@ -1096,6 +1171,15 @@
           phName: "e.g. Ahmad Ahmadi", phCity: "e.g. Kabul", phFloor: "e.g. 3",
           phStreet: "Street name, alley & house number", phBuilding: "Building or block name", phNote: "Anything else we should know…",
           payableTotal: "Total to pay", submitOrder: "Place order & continue to WhatsApp",
+          payTitle: "Payment", payTotalL: "Amount to pay",
+          payBankT: "Pay to the owner's bank account",
+          payBankD: "Transfer the order total to the bank account below, then tick “I have paid”.",
+          bankAccNameL: "Account name", bankAccNoL: "Account number", bankBranchL: "Branch",
+          copyAcc: "Copy account number", accCopied: "Account number copied",
+          paidTick: "I have paid — I transferred the amount to this account",
+          errPaid: "For bank payment, transfer the amount first and tick “I have paid”.",
+          fRef: "Transaction / reference number",
+          payCashT: "Cash on delivery", payCashD: "I will pay the amount in cash when I receive the order.",
           doneHeading: "Your order is ready",
           doneText: "Tap the WhatsApp button below to send your order directly to the WhatsApp of the shop.",
           whatsSend: "Send order via WhatsApp",
@@ -1672,7 +1756,38 @@
         html += '<div class="l total"><span>' + t("grandTotal") + '</span><span>' + priceText(cartMoneyTotal()) + "</span></div>";
         box.innerHTML = html;
         tweenMoney(document.getElementById("checkoutTotal"), cartMoneyTotal());
+        document.getElementById("payTotal").textContent = priceText(cartMoneyTotal());
       }
+
+      /* ---------- پرداخت: انتقال به حساب بانکی مالک یا نقدی هنگام تحویل ---------- */
+      /* مشخصات بانکی مالک — فقط نام بانک، نام صاحب حساب، شمارهٔ حساب و شعبه نمایش داده می‌شود */
+      var BANK_ACC_NO = "00501100019008";
+      var payBankRadio = document.getElementById("payBank");
+      var payCashRadio = document.getElementById("payCash");
+      function syncPayUI() {
+        var bank = payBankRadio.checked;
+        document.getElementById("bankBox").classList.toggle("hidden", !bank);
+        document.getElementById("payOptBank").classList.toggle("sel", bank);
+        document.getElementById("payOptCash").classList.toggle("sel", !bank);
+        if (bank) document.getElementById("f-paid").classList.remove("invalid");
+      }
+      payBankRadio.addEventListener("change", syncPayUI);
+      payCashRadio.addEventListener("change", syncPayUI);
+      document.getElementById("inPaid").addEventListener("change", function () {
+        document.getElementById("f-paid").classList.remove("invalid");
+      });
+      document.getElementById("copyAccBtn").addEventListener("click", function () {
+        function done() { showToast(t("accCopied")); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = BANK_ACC_NO; document.body.appendChild(ta);
+          ta.select(); try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(BANK_ACC_NO).then(done, function () { fallback(); done(); });
+        } else { fallback(); done(); }
+      });
 
       function markInvalid(fieldId, bad) {
         document.getElementById(fieldId).classList.toggle("invalid", bad);
@@ -1699,6 +1814,12 @@
           if (firstBad) firstBad.focus();
           return;
         }
+        var payMethod = payBankRadio.checked ? "bank" : "cash";
+        if (payMethod === "bank" && !document.getElementById("inPaid").checked) {
+          document.getElementById("f-paid").classList.add("invalid");
+          document.getElementById("f-paid").scrollIntoView({ block: "center", behavior: "smooth" });
+          return;
+        }
         var lines = ["سفارش جدید — عمده فروشی پایتخت", "--------------------------", "محصولات:"];
         Object.keys(cart).forEach(function (id) {
           var p = PRODUCTS.filter(function (x) { return x.id === id; })[0];
@@ -1706,6 +1827,13 @@
         });
         lines.push("--------------------------");
         lines.push("مجموع کل: " + cartMoneyTotal().toLocaleString("en-US") + " افغانی");
+        if (payMethod === "bank") {
+          lines.push("پرداخت: بانکی — د افغانستان اسلامي بانک — مبلغ: " + cartMoneyTotal().toLocaleString("en-US") + " افغانی — وضعیت: پرداخت شد");
+          var payRef = document.getElementById("inRef").value.trim();
+          lines.push(payRef ? "شمارهٔ تراکنش: " + payRef : "بدون شمارهٔ تراکنش");
+        } else {
+          lines.push("پرداخت: نقدی هنگام تحویل");
+        }
         lines.push("");
         lines.push("نام: " + name);
         lines.push("شمارهٔ تماس: " + phone);
@@ -1785,6 +1913,7 @@
       document.getElementById("newOrderBtn").addEventListener("click", function () {
         cart = {}; syncCartBadge(); renderCart();
         checkoutStep.reset();
+        syncPayUI();
         goStep("cart");
         hideSheet(cartSheet);
       });
@@ -2270,6 +2399,15 @@
           var bt = bl.querySelector("#bootText"); if (bt) bt.textContent = "لطفاً یک لحظه صبر کنید…";
         }
         var cnt = clone.querySelector("#cartCount"); if (cnt) cnt.textContent = "۰";
+        /* بخش پرداخت در فایل دانلودشده با حالت پیش‌فرض شروع می‌شود: پرداخت بانکی انتخاب‌شده و جعبهٔ بانک باز */
+        var cpb = clone.querySelector("#payBank"); if (cpb) cpb.setAttribute("checked", "");
+        var cpc = clone.querySelector("#payCash"); if (cpc) cpc.removeAttribute("checked");
+        var cbb = clone.querySelector("#bankBox"); if (cbb) cbb.classList.remove("hidden");
+        var cpob = clone.querySelector("#payOptBank"); if (cpob) cpob.classList.add("sel");
+        var cpoc = clone.querySelector("#payOptCash"); if (cpoc) cpoc.classList.remove("sel");
+        var cip = clone.querySelector("#inPaid"); if (cip) cip.removeAttribute("checked");
+        var cir = clone.querySelector("#inRef"); if (cir) cir.removeAttribute("value");
+        var cfp = clone.querySelector("#f-paid"); if (cfp) cfp.classList.remove("invalid");
         var html = "<!doctype html>\n" + clone.outerHTML;
         var startMark = "/*__PRODUCTS_START__*/", endMark = "/*__PRODUCTS_END__*/";
         var si = html.indexOf(startMark), ei = html.indexOf(endMark);
